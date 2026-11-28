@@ -1,8 +1,8 @@
 # CLAUDE.md — grh-pseudorandomness
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
-whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-27
-(PRs #7 and #8 merged to `main`: Prop 17/18 caveats closed, window-4 separation formal).
+whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-28
+(third external review: PW scaling, paired smoothing, Prop 18 scope, sampler fixes; branch `grh-review-3`).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -85,12 +85,16 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
   c ≤ 1.10814 < 1/(1 − e^{−2}) (`experiments/kernel_certificate.py`, mpmath intervals; reviewer's integer certificate gives
   < 1.1377). Key tool: periodization, (1/2π)∫|K̂| = mean |P| exactly for triangle bases. Smoothed: C^∞ kernel on window
   exactly 4 with c ≤ 1.1180 (Prop 17(2)). Majorant route (Prop 18): positivity with a PD majorant M, M̂ ≥ |K̂|, ⇔ Q ≥ |P| on the
-  circle; certified c ≤ 1.1482 with supp M ⊆ [−8.02, 8.02], so **no zero counting is needed**. These constants are not Lean.
+  circle; certified c ≤ 1.1482 with supp M ⊆ [−8.02, 8.02], so **no zero counting is needed** (Prop 18 proved only for equally spaced triangle bases and their smoothings). These constants are not Lean.
+  Smoothing uses φ = ψ*ψ, ψ of width ε/2, paired as (K*ψ*ψ, M*ψ*ψ̃): window +ε, loss e^{ε/2} (corrected 2026-11-28; K*φ*φ would cost 2ε, e^ε).
   **Formal (2026-11-27):** for the same unsmoothed K, c ≤ 9/8 (formal numerics ≈ 1.1238) via an integer SOS certificate
   D|P| ≤ |R|² (deg R = 100, D = 100) and Fourier inversion for Λ; the degree-100 majorant (supp ⊆ [−5.05, 5.05]) is the Prop 18
   instance. Lemma 16's first identity is NOT formal (not needed). Regenerate `Data.lean` with `experiments/kernel_sos_certificate.py`. Priority: Prop 15 is in
   BCOS §9.2; Prop 17 is an off-axis, K ≥ 0 instance of Hörmander–Bernhardsson (modest). Uncertified LP numbers (`kernel_lp.py`,
   `majorant_lp.py`) stay labelled exploratory.
+- **Paley–Wiener scaling (corrected 2026-11-28).** C_free(L) = e^{L/4}/(L·E(L/(4π))), E(y) = sup |h(iy)|/‖h‖₁ over PW¹ (type π); window 4 ↔
+  y = 1/π, large L ↔ y → ∞. Not (2π)²/(L e^{L/4}) / E(π/L). Exploratory: signed and K ≥ 0 LP optima agree at L = 2–8
+  (`signed_vs_nonneg_lp.py`), so C_+ = C_free is the open question.
 - **Cutoff vs cardinality.** Our barrier and certificates concern the cutoff X = max supp μ, not |supp μ| or seed length.
 - **Prop 8 / rank-two lemma (fixed 2026-11-27).** State Prop 8 without dividing (∫k e^{u/2} ≤ (a + sinh a)k(0)); the ratio needs
   ∫k e^{u/2} > 0. The lemma's equality case needs α/‖α‖ ≠ −β/‖β‖, and only the inequality is formal.
@@ -111,7 +115,7 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
 - **Formal core only:** Prop 8 (the abstract rank-two inequality `inner_mul_inner_le`).
 - **Informal:** the L²[−a,a] instance of Prop 8, the factorization theorem, Props 12–13 (convolution squares, barrier), Cor 9, and the
   sampling/complexity section.
-- **Paper:** a complete 24-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein. The repository URL
+- **Paper:** a complete 25-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein. The repository URL
   is not in the paper yet.
 - **Git:** merged to `main` via PRs #1–#8 (2026-11-27). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
   certificate, vendored sources, author name, Use of AI statement. PR #5 (merge `114d6b7`): fixes to informal claims after an

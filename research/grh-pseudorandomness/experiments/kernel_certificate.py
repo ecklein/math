@@ -19,7 +19,7 @@ Quadrature: |P| is D-Lipschitz with D = sum_j |j - c| k_j for any real c; the av
 theta_m = 2 pi m / N differs from the mean of |P| by at most pi D / (2N).
 Mass: int K e^{u/2} = h (sinh(h/4)/(h/4))^2 sum_j k_j e^{u_j/2}.
 
-Smoothing (paper, Prop. 17(ii)). For phi >= 0 in C_c^infinity with supp phi in [-eps, 0] and int phi = 1,
+Smoothing (paper, Prop. 17(2)). For phi = psi*psi, psi >= 0 in C_c^infinity positive exactly on (-eps/2, 0), int psi = 1,
 K_eps = K * phi is C^infinity, nonnegative, supported in [-2a - eps, 2a] (same top), |K_eps^| = |K^||phi^| <= |K^|,
 and int K_eps e^{u/2} = (int K e^{u/2})(int phi(v) e^{v/2} dv) >= e^{-eps/2} int K e^{u/2}. Hence
 c(K_eps) <= e^{eps/2} c(K) on a window of length 4a + eps.
@@ -32,7 +32,10 @@ M^(t) = h sinc^2(th/2) Q(th), Q(theta) = q_0 + 2 sum q_j cos(j theta), so M^ >= 
 M(0) = q_0. We take q from an LP (floats), add slack to q_0, round to rationals, and verify Q - |P| >= 0 on the circle:
 it is Lipschitz with constant 2 sum j|q_j| + D, so its minimum over the N cell midpoints minus that constant times
 pi/N is a certified lower bound. M^ = h sinc^2 Q >= 0, so M is positive definite. The certified positivity constant
-is c_major = e^{a} q_0 / int K e^{u/2}, and smoothing (K*phi*phi, M*phi*phi~) multiplies it by at most e^{eps/2}.
+is c_major = e^{a} q_0 / int K e^{u/2}. Smoothing: phi = psi*psi with psi >= 0 supported in [-eps/2, 0], int psi = 1;
+the pair (K*psi*psi, M*psi*psi~) has window 4a + eps, M^|psi^|^2 >= |K^||psi^|^2, M*psi*psi~(0) <= M(0), and the ratio loss is
+at most e^{eps/2}, as accounted below. (Corrected 2026-11-28: an earlier docstring used (K*phi*phi, M*phi*phi~) with phi of width eps,
+which would enlarge the window by 2 eps and lose e^{eps}.)
 Computer-assisted, not Lean-checked. Independent of, and in agreement with, an external reviewer's integer-interval
 certificate for a = 1 (bound 1.137621 for a different rounding of the same LP solution).
 """

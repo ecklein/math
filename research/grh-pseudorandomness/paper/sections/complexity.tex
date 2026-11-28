@@ -39,16 +39,17 @@ for weighted distributions differ.
 \paragraph{Non-units and $q$-obliviousness.}
 A single table that does not depend on $q$ is also possible. Let $p$ be the ideal unfiltered distribution on $W$ (exact weights,
 normalized) and $p_U$ its conditional distribution on units, which is the measure the theorems bound. Under $p$ a draw is a non-unit
-with probability $\pi_q=U_q/\mathrm{Den}$ at most. This is at most $U_B/\mathrm{den}_B\le37.15/555.8<0.067$ for Corollary~\ref{cor:cert},
+with probability $\pi_q$, and $\pi_q\le U_q/\mathrm{Den}$. This bound is at most $U_B/\mathrm{den}_B\le37.15/555.8<0.067$ for Corollary~\ref{cor:cert},
 and at most $U^\square_B/\mathrm{den}^\square_B\le6.81/143.9<0.048$ for Corollary~\ref{cor:convcert}, for every $q\le2^{64}$.
 
 \emph{Ideal sampler.} Draw from $p$ and test $\gcd(n,q)=1$. Rejection (repeat until success) outputs exactly $p_U$, using
-$1/(1-\pi_q)$ draws on average. With at most $r$ attempts, outputting $1$ if all fail, the output is within $\pi_q^r$ of $p_U$ in total
+$1/(1-\pi_q)\le1/(1-U_q/\mathrm{Den})$ draws on average. With at most $r$ attempts, outputting $1$ if all fail, the output is within $\pi_q^r$ of $p_U$ in total
 variation.
 
 \emph{Finite-bit sampler.} The implemented table is a distribution $\tilde p$ with $\mathrm{TV}(\tilde p,p)\le\tau$, where
 $\tau=\eta/(1-\eta)+\delta$ collects the weight and rounding errors above. Conditioning amplifies this error, and the approximation can
-also change the rejection rate. Under $\tilde p$ a draw fails with probability $\tilde\pi_q\le\pi_q+\tau$. For the conditional distributions,
+also change the rejection rate. Under $\tilde p$ a draw fails with probability $\tilde\pi_q\le\pi_q+\tau$. Assume $\tau<1-\pi_q$ (for instance $\tau<1-U_q/\mathrm{Den}$), so that
+$\tilde p$ gives units positive mass. For the conditional distributions,
 writing $A=\tilde p(\text{unit})\ge1-\pi_q-\tau$, one has $\norm{\tilde p_U-p_U}_1\le\norm{\tilde p-p}_1/A+\abs{A-p(\text{unit})}/A\le3\tau/A$, so
 \[
   \mathrm{TV}(\tilde p_U,p_U)\le\frac{3\tau}{2(1-\pi_q-\tau)}.
@@ -67,7 +68,8 @@ $\operatorname{Re}\hat\mu(\chi)$, which are real and no larger in modulus than $
 To sample it, draw $n$ from $\mu$ and a fair bit, and output $n$ or $n^{-1}\bmod q$; the inverse is computed by the extended
 Euclidean algorithm and is in general not a small integer.
 
-A walk of length $t$ uses $ts$ bits for its steps, plus whatever the start costs. An exactly uniform start cannot be drawn with
+A walk of length $t$ with steps drawn from $\mu$ uses $ts$ bits for its steps; with steps drawn from $\mu_{\rm sym}$ it uses $t(s+1)$, one
+extra bit per step for the choice between $n$ and $n^{-1}$. The start costs extra. For $q=1$ the group is trivial and the start is $1$, with no bits. For $q\ge2$, an exactly uniform start cannot be drawn with
 a fixed number of fair bits when $\varphi(q)$ is not a power of $2$. By rejection (draw $\lceil\log_2q\rceil$ bits, accept if the integer
 $m$ satisfies $1\le m<q$ and $\gcd(m,q)=1$) it costs $\lceil\log_2q\rceil$ bits per attempt and at most $2q/\varphi(q)=O(\log\log q)$
 attempts on average. Alternatively, stop after $r$ attempts and output $1$ if all fail. This uses a fixed $r\lceil\log_2q\rceil$ bits, and

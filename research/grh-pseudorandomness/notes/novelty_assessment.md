@@ -114,8 +114,16 @@ log) and sharpened the prior-art picture. Checked here:
 
 ## Prop 17 priority check (2026-11-27)
 - Closest prior work: BCOS §9.2 (off-axis point evaluation in PW^p; our general finite-window problem, without K ≥ 0, is exactly
-  that problem at y = π/L) and Hörmander–Bernhardsson (real points: L¹ point evaluation is not attained by squares). CMQR's
+  that problem at y = L/(4π); corrected 2026-11-28, earlier y = π/L with a wrong prefactor) and Hörmander–Bernhardsson (real points: L¹ point evaluation is not attained by squares). CMQR's
   EP1 with A = ∞ is the infinite-window, sign-changing version.
 - So **Prop 15 is in BCOS §9.2** (asymptotic sharpness included) — credited, no novelty. **Prop 17** is a certified off-axis
-  instance (y = π/4) of a known phenomenon, with the nonnegative-spectrum constraint our application needs: **modest**. Prop 18
-  (majorant realization) is a simple observation (Fejér approximation) that removes the need for zero counting.
+  instance (y = 1/π; corrected 2026-11-28 from y = π/4) of a known phenomenon, with the nonnegative-spectrum constraint our application needs: **modest**. Prop 18
+  (majorant realization) is a simple observation (Fejér approximation) that removes the need for zero counting; proved only for
+  equally spaced triangle bases and their smoothings (scope narrowed 2026-11-28).
+
+## Third review (2026-11-28)
+- Added [O]: Bondarenko–Ortega-Cerdà–Radchenko–Seip, arXiv:2504.05205 (characterizes the real-point L¹ extremal, E(0) = 0.54092…), and
+  Bondarenko–Ortega-Cerdà–Seip, arXiv:2610.19132 (zeros of the L^p point-evaluation extremals at 0, structure of their Fourier
+  transforms). Both concern the real point. Neither states our constrained (K ≥ 0) non-real-point instance, but together with BCOS they
+  show the extremal problem is established; the paper no longer suggests a new extremal problem. What is ours: an explicit kernel and
+  majorant at L = 4 checked by exact integer certificates, and the use for prime character sums. **Modest.**
