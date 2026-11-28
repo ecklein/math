@@ -2,7 +2,7 @@
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
 whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-28
-(third external review: PW scaling, paired smoothing, Prop 18 scope, sampler fixes; branch `grh-review-3`).
+(third external review merged to `main` as PR #10: PW scaling, paired smoothing, Prop 18 scope, sampler fixes).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -117,12 +117,14 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
   sampling/complexity section.
 - **Paper:** a complete 25-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein. The repository URL
   is not in the paper yet.
-- **Git:** merged to `main` via PRs #1–#8 (2026-11-27). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
+- **Git:** merged to `main` via PRs #1–#10 (2026-11-27/28). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
   certificate, vendored sources, author name, Use of AI statement. PR #5 (merge `114d6b7`): fixes to informal claims after an
   external review (Prop 8, rank-two lemma, Prop 14, LP labels, sampler, Cor 9, JMV normalization, LLS corrigendum).
   PR #7 (merge `e846241`): second external review, certified separation at L = 4 (Props 17–18), smoothing, majorant
   route, priority check (BCOS, Hörmander–Bernhardsson). PR #8 (merge `3a1ad51`, into PR #7's branch): Lean
-  `KernelSeparation` (Prop 17(1) with 9/8, Prop 18 instance). PRs #4 and #6 were CLAUDE.md status updates.
+  `KernelSeparation` (Prop 17(1) with 9/8, Prop 18 instance). PR #10 (merge `da3de40`, 2026-11-28): third external review (PW scaling C_free(L) = e^{L/4}/(L·E(L/(4π))), paired smoothing
+  φ = ψ*ψ, Prop 18 scope, exact support length, sampler details, BORS/BOS citations, `signed_vs_nonneg_lp.py`). PRs #4, #6 and #9
+  were CLAUDE.md status updates.
 
 ## Open tasks (most useful first)
 See `notes/directions.md` for the ranked research directions.
