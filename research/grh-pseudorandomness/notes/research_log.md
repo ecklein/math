@@ -165,7 +165,7 @@ Cayley graphs, randomized poly(|G|, ε⁻¹). Cited in related work: small cardi
   (2π)²/(L e^{L/4}) / C₁(π/L), C₁(y) = sup |h(iy)|/‖h‖₁ over PW¹. So Prop 15 is in BCOS §9.2 (now credited) and Prop 17 is an
   off-axis, nonnegative-spectrum instance of the Hörmander–Bernhardsson phenomenon (L¹ point evaluation not attained by squares).
   Modest; no statement of this instance found in CMQR, BCOS, LLS.
-- **Smoothing (done).** K_ε = K * φ, φ ≥ 0 on [−ε, 0]: c(K_ε) ≤ e^{ε/2} c(K), same top (cf. CMQR §2.2). LP on window 4 − 1/64
+- **Smoothing (done).** K_ε = K * φ, φ ≥ 0 on [−ε, 0] (2026-11-28: take φ = ψ*ψ, see the third-review entry): c(K_ε) ≤ e^{ε/2} c(K), same top (cf. CMQR §2.2). LP on window 4 − 1/64
   certified c ≤ 1.10921; after smoothing, a C^∞ kernel on window exactly 4 has c ≤ 1.11791 < 1.15652.
 - **Zero counting (avoided).** Positivity needs only a PD compactly supported M with M̂ ≥ |K̂|. With the same grid step, this is
   Q ≥ |P| on the circle for a cosine polynomial Q, and M(0) = q₀ → mean|P| (Fejér). Exploratory LP (`majorant_lp.py`): c_major =
@@ -192,3 +192,21 @@ Cayley graphs, randomized poly(|G|, ε⁻¹). Cited in related work: small cardi
 - **Not done.** Lemma 16's first identity (needs Σ_m sinc²((θ + 2πm)/2) = 1; Mathlib has the cot series only on the upper half-plane
   via `iteratedDerivWithin_cot_pi_mul_eq_mul_tsum_div_pow`); Prop 17(2) smoothing; the sharper constants. None is needed for the
   formal statements.
+
+## 2026-11-28 — third external review (branch `grh-review-3`)
+Reviewer reproduced the integer certificate (dominance margin 639,677,819,475; c ≤ 1.123755024 < 9/8). Corrections:
+- **Paley–Wiener scaling (wrong; corrected).** Centring the window and h(z) = K̂(−2πz/L) give ‖h‖₁ = (L/2π)‖K̂‖₁, h(iy) = K̂(−i/2) at
+  y = L/(4π), so C_free(L) = e^{L/4}/(L·E(L/(4π))), E(y) = sup |h(iy)|/‖h‖₁ over PW¹ (type π). Earlier text: prefactor
+  (2π)²/(L e^{L/4}) and y = π/L, so window 4 ↔ y = π/4. Now window 4 ↔ y = 1/π, large windows ↔ y → ∞. Check: for squares g² with
+  g ∈ PW² of type π/2, |g(iy)|² ≤ sinh(πy)/(2πy)·‖g‖₂², giving e^{L/4}/(2 sinh(L/4)) = 1/(1 − e^{−L/2}) (Prop 14); at y = 0 squares give
+  1/2 vs E(0) = 0.54092… (Hörmander–Bernhardsson). Verified by hand.
+- **Paired smoothing (factor 2; corrected).** (K*φ*φ, M*φ*φ̃) with supp φ ⊆ [−ε, 0] enlarges the window by 2ε and loses e^{ε}; the
+  script accounts ε and e^{ε/2}. Fix: φ = ψ*ψ, ψ of width ε/2; pair (K*ψ*ψ, M*ψ*ψ̃). Same smoothed kernel as Prop 17(2); certified
+  numbers (1.1180, 1.1482) unchanged. Majorant support after smoothing ⊆ [−8.03, 8.03].
+- **Prop 18 scope (overstated; narrowed).** The proof covers equally spaced triangle bases and their smoothings only, not every
+  admissible K.
+- **Exact support length.** Now ψ > 0 exactly on (−ε/2, 0) and the witness's end nodes are positive, so supp K_ε has length exactly 4.
+- **Sampler.** μ_sym walk uses t(s+1) bits; q = 1 handled separately; assume τ < 1 − π_q; π_q (actual) vs its bound U_q/Den.
+- **Exploratory (`experiments/signed_vs_nonneg_lp.py`, periodized objective, polygonal lower model with 24 directions on 1024 angles,
+  uncertified).** Allowing signed node values does not change the LP optimum at windows 2, 3, 4, 6, 8 (c = 1.4736, 1.2088, 1.0966,
+  1.0213, 1.0027); the signed optimum has no negative nodes. Suggests C_+(L) = C_free(L), i.e. K ≥ 0 is inactive. Not a proof.

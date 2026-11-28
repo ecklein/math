@@ -174,3 +174,15 @@ smaller cutoff than 48400 at best); (c) certified lower bounds for C(L) via CMQR
 Task (a) done with a different route: an exact integer SOS certificate for D|P| ≤ |R|² plus Fourier inversion for Λ (no periodization
 identity needed). Formal: Prop 17(1) with constant 9/8 and the Prop 18 instance (`GRHPseudo.KernelSeparation`). Remaining: (b), (c),
 and optionally formal smoothing (Prop 17(2)) and Lemma 16's first identity.
+
+## Update (2026-11-28, third review): structural targets
+Ranked by mathematical interest:
+1. **C_+(L) vs C_free(L).** C_+ is the finite-window optimum with K ≥ 0, C_free = e^{L/4}/(L·E(L/(4π))) without it (BCOS's off-axis
+   PW¹ point evaluation). Exploratory LP (`signed_vs_nonneg_lp.py`): equal at L = 2, 3, 4, 6, 8, and the signed optimizer is
+   nonnegative. Goal: prove C_+ = C_free (e.g. show the PW¹ extremal at height y has a nonnegative inverse transform), or find a gap.
+2. **Price of a compact majorant.** Trade off c(K), the excess M(0) − (2π)⁻¹‖K̂‖₁, the majorant support radius, and the resulting
+   certified cutoff X. Minimizing the leading coefficient alone can give a worse finite certificate.
+3. **Quantitative gap above 1.** Existence of optimizers and C_+(L) > 1 should follow from compactness and the barrier's equality case
+   (foundations). Target: an explicit lower bound for C_+(L) − 1, with certified dual bounds at chosen L.
+4. **Smooth kernel to bias, formally.** Formal paired smoothing (φ = ψ*ψ), positivity lemmas for a general PD majorant and all
+   lower-order terms; then either an improved all-modulus cutoff or a proof that the wider majorant prevents one.

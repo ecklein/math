@@ -214,20 +214,24 @@ Lemma~\ref{lem:periodize}, $c(K)$ is an explicit finite expression up to the qua
 outward-rounded interval arithmetic (mpmath) with $N=2^{18}$ quadrature points and checks the inequality. An external reviewer
 supplied an independent integer-interval certificate for a different rounding of the same solution, which gives $c(K)<1.1377$.
 
-(2) Smoothing preserves the margin. Let $K\ge0$ be supported in $[T-L',T]$ and let $\varphi\in C^\infty_c$ be nonnegative with
-$\operatorname{supp}\varphi\subseteq[-\varepsilon,0]$ and $\int\varphi=1$, as in \cite[\S2.2]{cmqr2024}. Then $K_\varepsilon=K*\varphi$ is $C^\infty$, nonnegative and
-supported in $[T-L'-\varepsilon,T]$, with the same top. Since $\abs{\hat\varphi}\le1$ on $\R$, $\int\abs{\hat K_\varepsilon}\le\int\abs{\hat K}$, and
+(2) Smoothing preserves the margin. Let $K\ge0$ be continuous with support exactly $[T-L',T]$. Fix a nonnegative $\psi\in C^\infty_c$ with
+$\int\psi=1$, positive on $(-\varepsilon/2,0)$ and zero outside it, and put $\varphi=\psi*\psi$, so that $\varphi\ge0$, $\int\varphi=1$, $\varphi>0$ on $(-\varepsilon,0)$ and
+$\operatorname{supp}\varphi=[-\varepsilon,0]$ (compare \cite[\S2.2]{cmqr2024}). Then $K_\varepsilon=K*\varphi$ is $C^\infty$ and nonnegative, and its support is exactly
+$[T-L'-\varepsilon,T]$, since both factors are nonnegative and positive on the interiors of their supports; the top is unchanged. Since $\abs{\hat\varphi}\le1$ on $\R$, $\int\abs{\hat K_\varepsilon}\le\int\abs{\hat K}$, and
 $\int K_\varepsilon(u)e^{u/2}du=\int K(u)e^{u/2}du\cdot\int\varphi(v)e^{v/2}dv\ge e^{-\varepsilon/2}\int K(u)e^{u/2}du$. Hence $c(K_\varepsilon)\le e^{\varepsilon/2}c(K)$.
 Apply this with $\varepsilon=\frac1{64}$ to the LP solution on a window of length $L'=4-\frac1{64}$ ($a=\frac{255}{256}$), certified in the same
-way with $c(K)\le1.1093$.
+way with $c(K)\le1.1093$. Its first and last interior node values are positive, so its support is exactly $[-2a,2a]$, and $K_\varepsilon$ has
+support of length exactly $4$. (Corrected 2026-11-28: an earlier version did not require $\varphi>0$ on $(-\varepsilon,0)$, which gives only a
+support contained in an interval of length $4$; the choice $\varphi=\psi*\psi$ is the one used in Proposition~\ref{prop:majorant}.)
 \end{proof}
 
 \begin{proposition}[majorants; general part informal, instances computer-assisted and formal]\label{prop:majorant}
-Let $K\ge0$ be a kernel for which the explicit formula applies, and $\delta>0$. There is a compactly supported positive-definite $M$ with
+Let $K\ge0$ be piecewise linear with equally spaced nodes, $K=\sum_jk_j\Lambda((u-u_j)/h)$ as in Lemma~\ref{lem:periodize}, and $\delta>0$. There is a compactly supported positive-definite $M$ with
 $\hat M\ge\abs{\hat K}$ on $\R$ and $M(0)\le\frac1{2\pi}\int\abs{\hat K}+\delta$. Consequently the positivity method, with $M$ in place of
 $f*\tilde f$ in Section~\ref{sec:optimality}.1, gives leading coefficient at most $c(K)+e^{T/2}\delta/\int K(u)e^{u/2}du$, with no zero counting.
-For the witness of part (2) of Proposition~\ref{prop:separation}, a positive-definite majorant supported in $[-8.02,8.02]$ gives the
-certified positivity constant $c\le1.1482<1.1565$, after the same smoothing. For the (unsmoothed) witness of part (1), an even
+The same holds for the smoothings $K*\psi*\psi$ of the proof, with $c(K)$ replaced by $e^{\varepsilon/2}c(K)$.
+For the witness of part (2) of Proposition~\ref{prop:separation}, a positive-definite majorant supported in $[-8.02,8.02]$ ($[-8.03,8.03]$ after smoothing) gives the
+certified positivity constant $c\le1.1482<1.1565$, after the smoothing described in the proof, which is the smoothing of Proposition~\ref{prop:separation}(2). For the (unsmoothed) witness of part (1), an even
 positive-definite majorant supported in $[-5.05,5.05]$ with $\hat M\ge\abs{\hat K}$ on all of $\R$ and $e^{T/2}M(0)\le\frac98\int K(u)e^{u/2}du$ is
 formal (\lean{GRHPseudo.KernelSeparation.kernel4_majorant}).
 \end{proposition}
@@ -237,8 +241,15 @@ values $q_0,\dots,q_n$. Then $\hat M(t)=h\hat\Lambda(th)Q(th)$ with $Q(\theta)=q
 $Q\ge\abs P$ on the circle, and $M(0)=q_0$. Since $\abs P$ is even and continuous, its Fej\'er means $\sigma_n$ converge to it uniformly, and
 $Q=\sigma_n+\norm{\sigma_n-\abs P}_\infty$ is an admissible cosine polynomial with $q_0\to\frac1{2\pi}\int\abs P=\frac1{2\pi}\int\abs{\hat K}$. Then $\hat M\ge0$, so $M$ is
 positive definite. Under GRH the zeros have real ordinates, so $\abs{\sum_\gamma\hat K_y(\gamma)}\le\sum_\gamma\abs{\hat K(\gamma)}\le\sum_\gamma\hat M(\gamma)$, and the
-explicit formula for $M$ evaluates the right side; its leading term is $M(0)\log(q/\pi)$. For smoothness, replace $(K,M)$ by
-$(K*\varphi*\varphi,\,M*\varphi*\tilde\varphi)$: then $\hat M\abs{\hat\varphi}^2\ge\abs{\hat K}\abs{\hat\varphi}^2$ and $M*\varphi*\tilde\varphi(0)\le M(0)$. For the instance, the script solves an
+explicit formula for $M$ evaluates the right side; its leading term is $M(0)\log(q/\pi)$. For smoothness, with $\psi$ and $\varphi=\psi*\psi$ as in the proof of
+Proposition~\ref{prop:separation}(2), replace $(K,M)$ by $(K*\psi*\psi,\,M*\psi*\tilde\psi)$, where $\tilde\psi(u)=\psi(-u)$. Then $K*\psi*\psi=K_\varepsilon$ is the smoothed
+kernel of that proposition (window enlarged by $\varepsilon$, ratio loss at most $e^{\varepsilon/2}$), $\widehat{M*\psi*\tilde\psi}=\hat M\abs{\hat\psi}^2\ge\abs{\hat K}\abs{\hat\psi}^2=\abs{\hat K_\varepsilon}$, and
+$M*\psi*\tilde\psi(0)=\int M(-s)(\psi*\tilde\psi)(s)ds\le M(0)$ because $\abs M\le M(0)$ for positive-definite $M$. The majorant's support grows by $\varepsilon/2$ at each end.
+(Corrected 2026-11-28: an earlier version used $K*\varphi*\varphi$ with $\operatorname{supp}\varphi\subseteq[-\varepsilon,0]$, which enlarges the window by $2\varepsilon$ and loses
+$e^{\varepsilon}$, not the $\varepsilon$ and $e^{\varepsilon/2}$ the certificate accounts for; with $\psi$ of width $\varepsilon/2$ the certified $1.1482$ stands.)
+The proposition is proved only for this class (equally spaced triangle bases) and their smoothings $K*\psi*\psi$; we do not claim it
+for a general admissible $K$, which would need an approximation that preserves $\hat M\ge\abs{\hat K}$ pointwise and controls $M(0)$ and the regularity the
+explicit formula needs. For the instance, the script solves an
 LP for $q$ ($n=160$), adds $2.5\%$ to $q_0$, rounds to rationals, and certifies $Q-\abs P\ge0$ on the whole circle with interval arithmetic and a
 Lipschitz bound ($N=2^{19}$ points).
 \end{proof}
@@ -263,19 +274,32 @@ $e\cdot\frac1{2\pi}\int\abs{\hat K}\le\frac98\int K(u)e^{u/2}du$. The degree $10
 part (2) and the sharper constants remain computer-assisted.
 
 \paragraph{Relation to point evaluation in Paley--Wiener spaces.}
-Drop the condition $K\ge0$ and let $K$ be supported in a window of length $L$. Centring the window and rescaling the frequency
-variable turn $f=\hat K$ into a function $h$ in $PW^1$ (exponential type $\pi$), with
+Drop the condition $K\ge0$ and let $K$ be supported in a window of length $L$. Let $PW^1$ be the space of entire functions of
+exponential type at most $\pi$ that are integrable on $\R$, and
 \[
-  \inf_K c(K)=\frac{(2\pi)^2}{L\,e^{L/4}}\Bigl(\sup_{0\ne h\in PW^1}\frac{\abs{h(iy)}}{\norm h_1}\Bigr)^{-1},\qquad y=\frac\pi L .
+  E(y)=\sup_{0\ne h\in PW^1}\frac{\abs{h(iy)}}{\norm h_1}\qquad(y\ge0).
 \]
-So the general finite-window problem is the norm of point evaluation off the real axis in $PW^1$. Brevig, Chirre, Ortega-Cerd\`a and
-Seip \cite[\S9.2]{bcos2024} pose it, following Korevaar, and prove the limit $y\to\infty$, which corresponds to our Proposition~\ref{prop:barrier}.
-Squares of $PW^2$ functions correspond to convolution squares, and Proposition~\ref{prop:convsq} is the $PW^2$ reproducing-kernel bound. At
-real points it is classical that $L^1$ point evaluation in $PW^1$ is not attained by squares (Hörmander and Bernhardsson; see
-\cite{bcos2024}). Proposition~\ref{prop:separation} is a certified instance of the same phenomenon at the non-real point $y=\pi/4$, under
-the additional constraint that the spectrum is nonnegative ($K\ge0$), which our application needs. We found no statement of this
-instance in \cite{bcos2024,cmqr2024,lls2015}. In the problem (EP1) of \cite{cmqr2024} with $A=\infty$, $\hat F$ may change sign and has no fixed
-window. It is a modest addition, and a literature search cannot rule out an earlier statement.
+Translate $K$ so that its window is $[-L/2,L/2]$; by the definition of $c$ (normalized by the top of the support), this multiplies
+$\int K(u)e^{u/2}du=\hat K(-\tfrac i2)$ by the same factor as $e^{T/2}$, leaving $c(K)$ unchanged; real $K$ suffice, by averaging $h$ with $\overline{h(-\bar z)}$. Then $\hat K$ has exponential type $L/2$, and
+$h(z)=\hat K(-2\pi z/L)$ lies in $PW^1$, with $\norm h_1=\frac L{2\pi}\norm{\hat K}_1$ and $h(iy)=\hat K(-\tfrac i2)$ at $y=L/(4\pi)$. Hence
+\[
+  C_{\rm free}(L):=\inf_K c(K)=\frac{e^{L/4}}{L\,E\bigl(L/(4\pi)\bigr)} .
+\]
+(Corrected 2026-11-28: an earlier version had the prefactor $(2\pi)^2/(Le^{L/4})$ and the height $y=\pi/L$.) As a check, the same change
+of variables for convolution squares turns $\hat K=\hat f^2$ into $h=g^2$ with $g\in PW^2$ of type $\pi/2$ and $\norm h_1=\int_\R\abs g^2$. The
+reproducing kernel of that space gives $\abs{g(iy)}^2\le\frac{\sinh(\pi y)}{2\pi y}\int_\R\abs g^2$, with equality for one $g$, and at $y=L/(4\pi)$ the
+resulting constant is $e^{L/4}/(2\sinh(L/4))=1/(1-e^{-L/2})$, Proposition~\ref{prop:convsq}. So the general finite-window problem is the norm of point evaluation at the height $y=L/(4\pi)$ off the
+real axis in $PW^1$, and windows of length $4$ correspond to $y=1/\pi$. Brevig, Chirre, Ortega-Cerd\`a and Seip \cite[\S9.2]{bcos2024}
+pose this problem, following Korevaar, and find its behaviour as $y\to\infty$, which corresponds to large windows and to our
+Proposition~\ref{prop:barrier}. At the real point $y=0$ the $L^1$ extremal is the Hörmander--Bernhardsson function: $E(0)=0.54092\ldots$, while squares give
+$\frac{\sinh(\pi y)}{2\pi y}\to\frac12$. It was characterized by Bondarenko, Ortega-Cerd\`a, Radchenko and Seip \cite{borchs2025}, and Bondarenko, Ortega-Cerd\`a and Seip
+\cite{bos2026} give the asymptotics of the zeros of the $L^p$ point-evaluation extremals at $0$ and the structure of their Fourier
+transforms. Proposition~\ref{prop:separation} is a certified instance of the corresponding gap between $PW^1$ and squares of $PW^2$ at the
+non-real point $y=1/\pi$, under the additional constraint that $K\ge0$ (the inverse transform of $h$ is nonnegative), which our
+application needs. We found no statement of this instance in \cite{bcos2024,borchs2025,bos2026,cmqr2024,lls2015}; these papers treat the
+real point, or the unconstrained problem asymptotically. In the problem (EP1) of \cite{cmqr2024} with $A=\infty$, $\hat F$ may change sign and has no fixed
+window. The extremal problem itself is classical; what is new here is modest: an explicit kernel and majorant at one window, checked by
+exact integer certificates, and their use for prime character sums. A literature search cannot rule out an earlier statement.
 
 \paragraph{What remains.}
 Formal: the separation with the constant $\frac98$ and its majorant (above). Computer-assisted only: the constants $1.1082$, $1.1180$ and
