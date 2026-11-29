@@ -127,3 +127,12 @@ log) and sharpened the prior-art picture. Checked here:
   transforms). Both concern the real point. Neither states our constrained (K ≥ 0) non-real-point instance, but together with BCOS they
   show the extremal problem is established; the paper no longer suggests a new extremal problem. What is ours: an explicit kernel and
   majorant at L = 4 checked by exact integer certificates, and the use for prime character sums. **Modest.**
+
+## Phase 0 (2026-11-28): reformulation via Korevaar's constant
+With K_1(y) the best constant in |f(iy)| ≤ K (sinh πy/(πy)) ‖f‖₁ on PW¹ (BCOS (9.1)), our scaling gives exactly
+C_free(L) = 1/(2 K_1(y)(1 − e^{−L/2})), y = L/(4π), and convolution squares are the case K = 1/2. So "K beats convolution
+squares at window L" ⇔ K_1(L/(4π)) > 1/2, and Prop 17 (formal, 9/8) certifies K_1(1/π) ≥ 1.15652/(2·9/8) > 0.514 > 1/2
+(computer-assisted 1.1082: K_1(1/π) > 0.5218). BCOS know K_1(0) = C_1 = 0.5409… and K_1(y) → 1/2 as y → ∞ only to first
+order (and the limit 1/2 needs the 1 − e^{−L/2} factor; their (9.2) is consistent). A certified value of K_1(y) > 1/2 at a
+positive y is not stated in BCOS/BORS/BOS. Still modest, but it places Prop 17 precisely in their open problem (Conj. 9.3,
+monotonicity of K_1(y)).

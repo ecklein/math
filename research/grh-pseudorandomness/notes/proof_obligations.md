@@ -126,3 +126,15 @@ D10. *Window-4 kernel separation* (added 2026-11-27, branch `kernel-window4-form
     constant 9/8 (`kernel4_separation`, `window4_kernel_beats_convSq`; formal bound ≈ 1.1238 before rounding). **lean-done.**
   - (f) `Majorant4`: Prop 18 instance, even PD majorant, supp ⊆ [−101/20, 101/20], M̂ ≥ |K̂| on ℝ (`kernel4_majorant`). **lean-done.**
   - (g) Prop 17(2) (smoothing, C^∞) and the constants 1.1082 / 1.1180 / 1.1482. **computer-assisted only.**
+D11. *Dual lower bound for the window-4 constant* (added 2026-11-29, branch `grh-structure`; plan Phase 3B).
+  - (a) *Duality lemma.* Let K be real, continuous, supported in [−2, 2], with K̂ ∈ L¹, and let μ be a finite real measure with
+    μ = e^{u/2}du on (−2, 2). Then ∫K e^{u/2} = ∫K dμ = (1/2π)∫K̂(t) μ̂(−t) dt ≤ (1/2π)‖K̂‖₁ sup|μ̂|. Proof: Fourier inversion for K
+    (continuous, K, K̂ ∈ L¹) holds at every point; K = 0 off (−2, 2) (K(±2) = 0 by continuity), so point masses at ±2 and any
+    mass outside cost nothing; Fubini applies since |K̂| ⊗ |μ| is finite. So c(K) ≥ e/sup|μ̂| for every such K with ∫K e^{u/2} > 0,
+    with no sign condition on K. **informal-done.**
+  - (b) *Witness and sup bound.* μ = e^{u/2}1_{(−2,2)} + Σ g_j Λ_j + d₊δ₂ + d₋δ₋₂ (hats of half-width h' outside the window),
+    coefficients from the LP, rounded to 10 decimals. sup|μ̂| bounded on all of ℝ by a second-order cell argument on [0, T₀]
+    (|μ̂''| ≤ ∫u² d|μ|) and an explicit tail bound for t ≥ T₀ (`experiments/dual_certificate.py`, mpmath interval arithmetic).
+    **computer-assisted:** sup|μ̂| ≤ 2.48903 with (h′, R) = (0.2, 20), so c(K) ≥ 1.0921 (paper Prop 19).
+  - (c) Lean: (a) should follow from the `Triangle`/`Kernel` inversion lemmas; (b) needs a verified interval checker (cos/sin only
+    at N points of the circle if the cells are organized by θ = t h' mod 2π). **open.**

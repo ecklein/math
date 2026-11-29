@@ -210,3 +210,53 @@ Reviewer reproduced the integer certificate (dominance margin 639,677,819,475; c
 - **Exploratory (`experiments/signed_vs_nonneg_lp.py`, periodized objective, polygonal lower model with 24 directions on 1024 angles,
   uncertified).** Allowing signed node values does not change the LP optimum at windows 2, 3, 4, 6, 8 (c = 1.4736, 1.2088, 1.0966,
   1.0213, 1.0027); the signed optimum has no negative nodes. Suggests C_+(L) = C_free(L), i.e. K ≥ 0 is inactive. Not a proof.
+
+## 2026-11-28 — structural plan, Phase 0–1 (branch `grh-structure`)
+- **Phase 0.** BCOS §9.2 (full) gives only the first-order limit of off-axis evaluation; no dual, no sign information. BORS §7:
+  φ̂ = Σ c_n(1 − ξ²)^n, sign not stated. Reformulation: C_free(L) = 1/(2K_1(y)(1 − e^{−L/2})), y = L/(4π), K_1(y) Korevaar's
+  constant (BCOS (9.1)); squares ↔ K = 1/2. Prop 17 (formal) ⇒ K_1(1/π) > 0.514.
+- **Majorant cost (`experiments/majorant_cost.py`, uncertified).** For the a = 1 LP witness, P has ~6 roots within 0.01 of the unit
+  circle (min|P|/max|P| = 2.5e-4). Relative excess δ = q₀/mean|P| − 1 against degree n (S = (n+1)/20): 1.09 (20), 0.29 (40),
+  0.053 (80), 0.0155 (100), 0.0056 (160), 0.0029 (200), 0.0012 (240), 3.5e-4 (320), 1.3e-4 (400). Local log-log slope ≈ 3.3–4.5
+  between n = 80 and 400: roughly δ ∝ n^{−4} in this range — neither the 1/n kink rate nor a clean exponential. δ < 0.1% needs
+  S ≈ 12. The zero-floor variant (|P| ≥ η with phases fixed at the optimum) is infeasible already at η = 0.01.
+- **Refined primal (`experiments/primal_dual_lp.py`, cutting planes, G = 4096, h = L/80).** L = 4: C_+ ≤ 1.10340 (gridded
+  objective; LP lower bound 1.103403). **Dual** (W = e^{u/2} on the window + piecewise-linear extension on R = 3L each side +
+  point masses at ±L/2; t ∈ [0, 150]; heuristic): L = 4 lower bound 1.09564 (checked on a 8× finer grid to 4T). Without the
+  point masses it was 1.0701. So C_free(4) ∈ [1.0956, 1.1034] (heuristic lower end).
+- **Full sweep (2026-11-29, `experiments/out/primal_dual_lp.tsv`; uncertified).** Columns: C_+ primal / signed primal / dual
+  (checked):
+  L = 2: 1.477528 / 1.477528 / 1.2584 (dual fails the off-grid check: grid value 1.4606);
+  L = 3: 1.214456 / 1.214456 / 1.19950;   L = 4: 1.103403 / 1.103403 / 1.09522;
+  L = 5: 1.050729 / 1.050729 / 1.044208;  L = 6: 1.024783 / 1.024783 / 1.018343;
+  L = 8: 1.005757 / 1.005758 / 0.99863;   L = 10: 1.001478 / 1.001478 / 0.99329.
+  At L ≥ 8 the dual is below 1 (Prop 15), so it carries no information there: the extension W needs more room or a finer h'.
+  **C_+ = C_free?** The signed optimum equals the nonnegative one to 6–7 digits at every L, and its smallest node is positive
+  (min k/max|k| = 0.043 … 0.010, decreasing with L). The primal–dual gap is 0.6–0.8% for L = 3–6. Evidence, not proof.
+  **Rate.** log(C_+ − 1) has local slopes −0.80, −0.73, −0.71, −0.72, −0.73, −0.68 (L = 2→3 … 8→10). A linear fit on L ≥ 3 gives
+  C_+(L) − 1 ≈ 1.8·e^{−0.713 L}. Adding a log L term gives slope −0.68, with power L^{−0.18} (not identifiable from this data).
+  Neither e^{−L/2} (squares) nor e^{−L} fits. The decay is between them, near e^{−0.7L} ≈ 2^{−L}. The last slope may be affected
+  by discretization (h = L/80 = 0.125 at L = 10). Korevaar: 2K_1(y) ≥ C_sq/C_+ = 1.071, 1.060, 1.048, 1.037, 1.027, 1.013, 1.005
+  at y = 0.159 … 0.796. This is decreasing in y, consistent with BCOS's speculation that K_1 decreases, and > 1/2 throughout.
+- **Cutoff model (side session, branch `claude/sleepy-hawking-748d54`, commit d4dfa50; `experiments/pd_majorant_cutoff.py`).**
+  Reproduces 48400 (Cor 11). For q ≤ 2⁶⁴ at bias 1/2, with conv-square kernels: 41592 → 35922 (exact SP) → 33854 (TV(M′)) → 24526
+  (window non-unit count) → 21492 (all). The best LP kernel with its PD majorant gives 20834. So the kernel gain is 3–6%, below the
+  10% gate; the bookkeeping refinements give ≈ 2×.
+
+## 2026-11-29 — Phase 3B: computer-assisted dual lower bound at L = 4 (user chose "certified C_free(4) interval")
+- **Duality lemma (informal-done, D11(a)).** For real continuous K supported in [−2, 2] with K̂ ∈ L¹, and any finite real measure μ
+  equal to e^{u/2}du on (−2, 2): ∫K e^{u/2} ≤ (1/2π)‖K̂‖₁ sup|μ̂|. No sign condition on K.
+- **Witness search.** Range R matters more than step h′. Grid-LP lower bounds: (h′, R) = (0.2, 4) 1.0659; (0.4, 6) 1.0820;
+  (0.2, 6) 1.0877; (0.1, 6) 1.0894; (0.2, 12) 1.0914; earlier (0.05, 12) 1.0952. The point masses at ±2 are large
+  (d₊ ≈ −2.27, d₋ ≈ −0.20, |d₊| + |d₋| ≈ 2.47, against sup ≈ 2.49), so the tail bound needs T₀ ≈ 200–400.
+- **Certificates (`experiments/dual_certificate.py`, mpmath interval arithmetic, second-order cells plus an explicit tail;
+  table `experiments/out/dual_certificate.tsv`).** (h′, R) = (0.2, 6): 1.08699; (0.2, 12): 1.09076; (0.25, 16): 1.09051;
+  (0.2, 20): **1.09211** (10⁵ cells on [0, 400], sup|μ̂| ≤ 2.48903, tail bound 2.4666). The witnesses are stored in
+  `experiments/out/dual_witness_L4_*.tsv`, and the script re-certifies a stored witness.
+- **Result (computer-assisted):** C_free(4) ≥ 1.0921, so C_free(4), C_+(4) ∈ [1.0921, 1.1082] (computer-assisted) ⊂ [1.0921, 9/8]
+  (upper end formal). Equivalently 0.6132 ≤ E(1/π) ≤ 0.6223. Paper: Prop 19 (`prop:dual`) in `optimality.tex`; limitations updated.
+- **Lean route (not started; D11(c)).** The duality lemma should reuse the `Triangle`/`Kernel` inversion lemmas. The sup bound needs a
+  verified interval checker. Organize the cells by θ = t h′ mod 2π, so cos/sin are needed only at the ~5·10³ points of the circle. Per cell,
+  μ̂ = ω^{10}(d₊ + e/z) + ω^{−10}(d₋ − e^{−1}/z) + |1 − ω|²/(h′t²)·G(ω), which is polynomial in ω = e^{ith′} and rational in t. Estimate:
+  ~10⁶ kernel big-integer operations (several minutes of `decide +kernel`), plus soundness proofs for rounded rational intervals.
+  A multi-session project.

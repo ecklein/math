@@ -103,3 +103,14 @@ confirmed. Nothing marked [S] or [M] may be cited in the paper until opened and 
 - **[S]** Hörmander–Bernhardsson, An extension of Bohr's inequality (1993); Korevaar, Nieuw Arch. Wiskunde (2) 23 (1949) 55–62: seen via BCOS's bibliography and search results only; cite via BCOS.
 - **[O]** Bondarenko–Ortega-Cerdà–Radchenko–Seip, The Hörmander–Bernhardsson extremal function, arXiv:2504.05205 (v2, 23 Jan 2026); opened 2026-11-28 (abstract, introduction). Characterizes the minimal-L¹ f in PW¹ with f(0) = 1; C = 0.5409288219… (HB's numerics). Real point only.
 - **[O]** Bondarenko–Ortega-Cerdà–Seip, The zeros of point evaluation extremals in Paley–Wiener spaces, arXiv:2610.19132 (v1, 13 Oct 2026); opened 2026-11-28 (abstract, introduction). Zero asymptotics of the L^p extremals for evaluation at 0, Fourier-transform structure, Green's autoconvolution problem. Real point only.
+
+## 2026-11-28 — Phase 0 reading (structural plan)
+- **[O]** BCOS §9.1–9.2 (pp. 56–58, full text). Korevaar's problem: best K_p with |f(iy)|^p ≤ K·sinc(iπpy)·‖f‖_p^p for all
+  y ≥ 0, f ∈ PW^p; sinc(iπy) = sinh(πy)/(πy). Korevaar: 1/2 ≤ K_1 ≤ 1; he conjectured K_p = p/2 (power trick). BCOS refute it
+  for p = 1 (C_1 = 0.5409… ≤ K_1) and conjecture K_p = C_p for 0 < p < 2 (Conj. 9.3). They prove only the first-order limit
+  (9.2), lim_{y→∞} y e^{−pπy} sup |f(iy)|^p/‖f‖_p^p = 1/(4π), via the H^p bound and k_y(z) = (y − iz)^{−2/p} cut off by a bump; no
+  second-order term. They speculate the fixed-y constant K_p(y) decreases in y for p < 2 (increases for p > 2).
+  No dual formulation and nothing on the sign of the off-axis extremal's Fourier transform.
+- **[O]** BORS §1 and §7 (Thm 1.3). φ̂(πξ) = h(ξ) on [−1, 1], h entire of order 1/2, h(z) = Σ c_n (1 − z²)^n with fast decay.
+  The sign of φ̂ is not stated (the expansion's coefficients are not stated to be positive). BOS 2026 (intro) announce a
+  forthcoming proof that φ̂_p > 0 for p > 1.
