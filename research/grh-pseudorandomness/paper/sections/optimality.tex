@@ -301,9 +301,38 @@ real point, or the unconstrained problem asymptotically. In the problem (EP1) of
 window. The extremal problem itself is classical; what is new here is modest: an explicit kernel and majorant at one window, checked by
 exact integer certificates, and their use for prime character sums. A literature search cannot rule out an earlier statement.
 
+\paragraph{A lower bound by duality.} The upper bounds above are matched, up to about $1.5\%$, by an explicit dual witness.
+\begin{proposition}[computer-assisted]\label{prop:dual}
+Let $K$ be real and continuous, supported in $[-2,2]$, with $\hat K$ integrable and $\int K(u)e^{u/2}du>0$; no sign condition is imposed. Then
+\[
+  e\cdot\frac1{2\pi}\int_\R\abs{\hat K(t)}\,dt\ \ge\ 1.0921\int K(u)e^{u/2}du .
+\]
+Consequently, on windows of length $4$, both the optimum over nonnegative kernels and the optimum over real kernels lie in
+$[1.0921,\,1.1082]$, and in $[1.0921,\frac98]$ with the upper end formal.
+\end{proposition}
+\begin{proof}
+Let $\mu$ be a finite real measure on $\R$ that equals $e^{u/2}du$ on $(-2,2)$, and put $\hat\mu(t)=\int e^{itu}d\mu(u)$. By continuity $K(\pm2)=0$,
+so $K$ vanishes off $(-2,2)$ and $\int K(u)e^{u/2}du=\int K\,d\mu$. Fourier inversion holds at every point, since $K$ is continuous and
+$K,\hat K\in L^1$. By Fubini, $\int K\,d\mu=\frac1{2\pi}\int\hat K(t)\hat\mu(-t)\,dt\le\frac1{2\pi}\norm{\hat K}_1\sup_\R\abs{\hat\mu}$. So it suffices to
+exhibit $\mu$ with $\sup_\R\abs{\hat\mu}\le e/1.0921$. Take
+$\mu=e^{u/2}\mathbf 1_{(-2,2)}du+\sum_{j}g_j\Lambda((u-u_j)/h')du+d_+\delta_2+d_-\delta_{-2}$, with $h'=\frac15$ and hats at
+$u_j=\pm(2+jh')$, $1\le j\le99$, outside the window. The coefficients come from a linear program and are rounded to ten decimals. Since $\mu$ is real,
+$\abs{\hat\mu(-t)}=\abs{\hat\mu(t)}$. On $[0,400]$ we use $10^5$ cells of width $\delta=0.004$ and the estimate
+$\abs{\hat\mu(t_k+s)}\le\max_\pm\abs{\hat\mu(t_k)\pm\frac\delta2\hat\mu'(t_k)}+\frac{\delta^2}8\int u^2d\abs\mu$ for $\abs s\le\delta/2$, by convexity of
+$s\mapsto\abs{A+sB}$. For $t\ge400$, write $\hat\mu(t)=e^{2it}(d_++e/z)+e^{-2it}(d_--e^{-1}/z)+\hat g(t)$ with $z=\frac12+it$, and use
+$\abs{d+c/z}^2=d^2+(dc+c^2)/\abs z^2$ for real $c,d$, together with $\abs{\hat g(t)}\le4\sum_j\abs{g_j}/(h't^2)$. The script
+\lean{experiments/dual_certificate.py} evaluates every quantity in outward-rounded interval arithmetic (mpmath). It gives
+$\sup\abs{\hat\mu}\le2.48903$ (the cell bound; the tail bound is $2.4666$), hence the constant $e/2.48903>1.0921$.
+The witness is stored in \lean{experiments/out/dual_witness_L4_hp0.2_R20.0.tsv}.
+\end{proof}
+The bound does not use $K\ge0$, so it does not separate the two optima; exploratory linear programs suggest that they coincide
+(\S\ref{sec:limits}). In the notation of the previous paragraph, Propositions~\ref{prop:separation} and~\ref{prop:dual} give
+$e/(4\cdot1.1082)\le E(1/\pi)\le e/(4\cdot1.0921)$, i.e.\ $0.6132\le E(1/\pi)\le0.6223$, to be compared with $E(0)=0.54092\ldots$. This is a
+numerical enclosure, not a closed form.
+
 \paragraph{What remains.}
 Formal: the separation with the constant $\frac98$ and its majorant (above). Computer-assisted only: the constants $1.1082$, $1.1180$ and
-$1.1482$, the smoothing of Proposition~\ref{prop:separation}(2), and the first identity of Lemma~\ref{lem:periodize}. Turning Proposition~\ref{prop:majorant} into an explicit bias theorem needs the formal positivity lemmas of
+$1.1482$, the dual bound $1.0921$ of Proposition~\ref{prop:dual}, the smoothing of Proposition~\ref{prop:separation}(2), and the first identity of Lemma~\ref{lem:periodize}. Turning Proposition~\ref{prop:majorant} into an explicit bias theorem needs the formal positivity lemmas of
 Theorem~\ref{thm:convclosed} for a general positive-definite majorant, and explicit lower-order terms for a majorant supported in
 $[-8,8]$. The possible gain is small: the leading coefficient drops from $1.162$ (the formal convolution-square kernel at $A=\frac94$) to
 about $1.11$, at most about a $9\%$ smaller cutoff before the larger small-prime and gamma terms of the wider majorant are counted.

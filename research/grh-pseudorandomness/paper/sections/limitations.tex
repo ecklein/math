@@ -37,13 +37,15 @@ does not contain a proof of the main inequality \cite{rubinsteinpage}.
 \item Determine the optimal nonnegative kernel on a window of finite length $L$. At $L=4$ it strictly beats convolution squares,
   also among $C^\infty$ kernels and through positivity with a majorant (Propositions~\ref{prop:separation} and~\ref{prop:majorant};
   formal with the constant $\frac98$ for a piecewise-linear kernel, computer-assisted for the sharper constants and the $C^\infty$
-  kernel). Certified lower bounds (for instance from the dual problem (EP2) of \cite{cmqr2024}) and the dependence on $L$
-  remain open. An explicit bias theorem from such a kernel would need the positivity lemmas for a general majorant
+  kernel). A certified lower bound at $L=4$ is Proposition~\ref{prop:dual} (computer-assisted, $1.0921$); a formal one, and the dependence
+  on $L$, remain open. An explicit bias theorem from such a kernel would need the positivity lemmas for a general majorant
   (Proposition~\ref{prop:majorant}), but no explicit zero counting.
 \item Decide whether the constraint $K\ge0$ changes the finite-window optimum: is $C_+(L)=C_{\rm free}(L)$? Here $C_+(L)$ is the infimum of $c(K)$
   over nonnegative $K$ on windows of length $L$, and $C_{\rm free}(L)$ the same infimum without $K\ge0$, the off-axis point-evaluation
   constant of Section~\ref{sec:optimality}. In an exploratory, uncertified LP
   (\lean{experiments/signed_vs_nonneg_lp.py}) the two optima agree at $L=2,3,4,6,8$ and the signed optimizer has no negative nodes.
+  A refined cutting-plane LP (\lean{experiments/primal_dual_lp.py}, also uncertified) confirms this to six digits at $L=2,3,4,5,6,8,10$, and
+  suggests $C_+(L)-1\approx1.8\,e^{-0.71L}$, between the rate $e^{-L/2}$ of convolution squares and $e^{-L}$.
   Related: quantify the cost of a compact majorant, trading the excess $M(0)-\frac1{2\pi}\int\abs{\hat K}$ and the support of $M$ against
   the certified cutoff, and give an explicit lower bound for $C_+(L)-1$.
 \item Extend to other groups whose characters are Dirichlet characters, such as quotients of $\Gq$ and abelian

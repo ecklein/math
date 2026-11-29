@@ -1,8 +1,8 @@
 # CLAUDE.md — grh-pseudorandomness
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
-whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-28
-(third external review merged to `main` as PR #10: PW scaling, paired smoothing, Prop 18 scope, sampler fixes).
+whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-29
+(branch `grh-structure`, uncommitted: Phase 1 primal/dual sweep, Phase 3B dual bound C_free(4) ≥ 1.0921, paper Prop 19).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -58,7 +58,7 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
   bias ≤ 0.4566, support n ≤ 48400). After changing any of these, recheck the statement, the
   numbers in Cor 7 (numB ≤ 236.6, denB ≥ 555.8, bias ≤ 0.4257, support n ≤ 166253) and Table 2 in
   `experiments.tex`.
-- **Numbering.** Paper numbering (Thm 2, Cor 3, Thm 4, Thm 6, Cor 7, Prop 8, Cor 9, Thm 10, Cor 11, Props 14–15, Lemma 16, Props 17–18; a remark takes number 5) is used in `README.md`. Corrected 2026-11-27: earlier docs said Thm 5/Cor 6/Prop 7/Cor 8.
+- **Numbering.** Paper numbering (Thm 2, Cor 3, Thm 4, Thm 6, Cor 7, Prop 8, Cor 9, Thm 10, Cor 11, Props 14–15, Lemma 16, Props 17–19; a remark takes number 5) is used in `README.md`. Corrected 2026-11-27: earlier docs said Thm 5/Cor 6/Prop 7/Cor 8.
   Update both if the numbering changes.
 - **Audit list.** Every new headline theorem gets a `#print axioms` line in `verification/Axioms.lean`.
   Record the counts in `verification/README.md` (currently: 42 theorems, 38 project modules replayed,
@@ -95,6 +95,17 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
 - **Paley–Wiener scaling (corrected 2026-11-28).** C_free(L) = e^{L/4}/(L·E(L/(4π))), E(y) = sup |h(iy)|/‖h‖₁ over PW¹ (type π); window 4 ↔
   y = 1/π, large L ↔ y → ∞. Not (2π)²/(L e^{L/4}) / E(π/L). Exploratory: signed and K ≥ 0 LP optima agree at L = 2–8
   (`signed_vs_nonneg_lp.py`), so C_+ = C_free is the open question.
+  Korevaar form (BCOS (9.1)): C_free(L) = 1/(2K_1(y)(1 − e^{−L/2})); beating squares ⇔ K_1(y) > 1/2.
+- **Primal/dual numerics (2026-11-29, `experiments/primal_dual_lp.py`, uncertified; `out/primal_dual_lp.tsv`).** C_+ = signed optimum
+  to 6–7 digits at L = 2, 3, 4, 5, 6, 8, 10 (signed optimizer has positive nodes); C_+(L) − 1 ≈ 1.8 e^{−0.71L}. The sweep log
+  `out/primal_dual_sweep.log` is the resume cache (the script skips jobs already in it). Run under nohup; at L = 8 the dual LP uses
+  ~10–20 GB, and running it alongside other jobs caused swapping and a silent stall (2026-11-29). At L ≥ 8 the grid dual is < 1 (useless).
+- **Dual bound (computer-assisted, 2026-11-29; paper Prop 19).** For every real continuous K on [−2, 2] with K̂ ∈ L¹: c(K) ≥ 1.0921
+  (`experiments/dual_certificate.py`, mpmath intervals; witness `out/dual_witness_L4_hp0.2_R20.0.tsv`: hats h′ = 0.2 to R = 20 plus
+  point masses at ±2; 10⁵ cells on [0, 400] plus tail). So C_free(4), C_+(4) ∈ [1.0921, 1.1082]; 0.6132 ≤ E(1/π) ≤ 0.6223. Not Lean.
+- **Cutoff model (side session, branch `claude/sleepy-hawking-748d54`, not merged).** The LP kernel improves the q ≤ 2⁶⁴ cutoff by only
+  3–6% over conv squares; bookkeeping refinements alone take 48400 → ~21.5k. So the formal bias chain for the LP kernel is not worth doing.
+- **Comparator** needs Linux (bwrap); it cannot run on this Mac.
 - **Cutoff vs cardinality.** Our barrier and certificates concern the cutoff X = max supp μ, not |supp μ| or seed length.
 - **Prop 8 / rank-two lemma (fixed 2026-11-27).** State Prop 8 without dividing (∫k e^{u/2} ≤ (a + sinh a)k(0)); the ratio needs
   ∫k e^{u/2} > 0. The lemma's equality case needs α/‖α‖ ≠ −β/‖β‖, and only the inequality is formal.
@@ -138,7 +149,9 @@ See `notes/directions.md` for the ranked research directions.
 4. Run Comparator against a Mathlib-only statement file; run nanoda/lean4lean replay.
 5. Paper: add the repository URL. Fill in CMQR's volume and pages once assigned
    (Math. Comp., doi:10.1090/mcom/4154).
-6. Research questions: the optimal nonnegative kernel on a finite window (LP beats conv squares, formal at L = 4; an explicit
+6. Formalize Prop 19 (D11(c) in `notes/proof_obligations.md`: duality lemma plus a verified interval checker organized by
+   θ = t h′ mod 2π). Optionally sharpen the dual (larger R; the full LP at h′ = 0.05 reached 1.0952 on the grid).
+7. Research questions: the optimal nonnegative kernel on a finite window (LP beats conv squares, formal at L = 4; an explicit
    bias theorem needs positivity lemmas for a general PD majorant, no zero counting); optionally formalize Prop 17(2) smoothing
    and Lemma 16(1); extend to quotients of G_q and abelian Galois groups; nonabelian groups via zig-zag
    (`notes/directions.md`).
