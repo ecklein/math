@@ -321,9 +321,10 @@ $\abs{\hat\mu(-t)}=\abs{\hat\mu(t)}$. On $[0,400]$ we use $10^5$ cells of width 
 $\abs{\hat\mu(t_k+s)}\le\max_\pm\abs{\hat\mu(t_k)\pm\frac\delta2\hat\mu'(t_k)}+\frac{\delta^2}8\int u^2d\abs\mu$ for $\abs s\le\delta/2$, by convexity of
 $s\mapsto\abs{A+sB}$. For $t\ge400$, write $\hat\mu(t)=e^{2it}(d_++e/z)+e^{-2it}(d_--e^{-1}/z)+\hat g(t)$ with $z=\frac12+it$, and use
 $\abs{d+c/z}^2=d^2+(dc+c^2)/\abs z^2$ for real $c,d$, together with $\abs{\hat g(t)}\le4\sum_j\abs{g_j}/(h't^2)$. The script
-\lean{experiments/dual_certificate.py} evaluates every quantity in outward-rounded interval arithmetic (mpmath). It gives
+\lean{experiments/dual_certificate.py} evaluates every quantity in outward-rounded interval arithmetic (mpmath), starting from the exact decimal coefficients. It gives
 $\sup\abs{\hat\mu}\le2.48903$ (the cell bound; the tail bound is $2.4666$), hence the constant $e/2.48903>1.0921$.
-The witness is stored in \lean{experiments/out/dual_witness_L4_hp0.2_R20.0.tsv}.
+The witness is stored in \lean{experiments/out/dual_witness_L4_hp0.2_R20.0.tsv}. An external reviewer replayed the same decimal witness independently, in
+integer interval arithmetic with rational inputs and Taylor remainder bounds, and reports $\sup\abs{\hat\mu}<2.48892$.
 \end{proof}
 The bound does not use $K\ge0$, so it does not separate the two optima; exploratory linear programs suggest that they coincide
 (\S\ref{sec:limits}). In the notation of the previous paragraph, Propositions~\ref{prop:separation} and~\ref{prop:dual} give

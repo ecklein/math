@@ -44,8 +44,11 @@ does not contain a proof of the main inequality \cite{rubinsteinpage}.
   over nonnegative $K$ on windows of length $L$, and $C_{\rm free}(L)$ the same infimum without $K\ge0$, the off-axis point-evaluation
   constant of Section~\ref{sec:optimality}. In an exploratory, uncertified LP
   (\lean{experiments/signed_vs_nonneg_lp.py}) the two optima agree at $L=2,3,4,6,8$ and the signed optimizer has no negative nodes.
-  A refined cutting-plane LP (\lean{experiments/primal_dual_lp.py}, also uncertified) confirms this to six digits at $L=2,3,4,5,6,8,10$, and
-  suggests $C_+(L)-1\approx1.8\,e^{-0.71L}$, between the rate $e^{-L/2}$ of convolution squares and $e^{-L}$.
+  A refined cutting-plane LP (\lean{experiments/primal_dual_lp.py}, also uncertified) confirms this for the discretized problem to six
+  digits at $L=2,3,4,5,6,8,10$. On that range, a least-squares fit gives $C_+(L)-1\approx1.8\,e^{-0.71L}$. This is a finite-range fit with a fixed
+  number of spatial nodes ($h=L/80$) and uncertified quadrature, whose errors can be comparable to $C_+(L)-1$ at the largest $L$, so it is not
+  an asymptotic claim. Before conjecturing a rate, the spatial resolution, the frequency resolution and the arithmetic precision should be
+  varied independently.
   Related: quantify the cost of a compact majorant, trading the excess $M(0)-\frac1{2\pi}\int\abs{\hat K}$ and the support of $M$ against
   the certified cutoff, and give an explicit lower bound for $C_+(L)-1$.
 \item Extend to other groups whose characters are Dirichlet characters, such as quotients of $\Gq$ and abelian
