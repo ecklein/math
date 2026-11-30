@@ -1,0 +1,4 @@
+loaded witness experiments/out/dual_witness_L4_hp0.2_R20.0.tsv
+cells 100000 on [0, 399.999], M2 <= 629.222955, cell max <= 2.489023 (near t = 6.110), tail <= 2.466559
+CERTIFIED (computer-assisted, interval arithmetic): sup|mu^| <= 2.489023, C_free(4) >= 1.092107
+ASSERTED: e / sup|mu^| > 1.0921

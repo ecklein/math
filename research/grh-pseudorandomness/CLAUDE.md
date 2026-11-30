@@ -97,12 +97,15 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
   (`signed_vs_nonneg_lp.py`), so C_+ = C_free is the open question.
   Korevaar form (BCOS (9.1)): C_free(L) = 1/(2K_1(y)(1 − e^{−L/2})); beating squares ⇔ K_1(y) > 1/2.
 - **Primal/dual numerics (2026-11-29, `experiments/primal_dual_lp.py`, uncertified; `out/primal_dual_lp.tsv`).** C_+ = signed optimum
-  to 6–7 digits at L = 2, 3, 4, 5, 6, 8, 10 (signed optimizer has positive nodes); C_+(L) − 1 ≈ 1.8 e^{−0.71L}. The sweep log
-  `out/primal_dual_sweep.log` is the resume cache (the script skips jobs already in it). Run under nohup; at L = 8 the dual LP uses
+  to 6–7 digits at L = 2, 3, 4, 5, 6, 8, 10 (signed optimizer has positive nodes); finite-range fit C_+(L) − 1 ≈ 1.8 e^{−0.71L} on L ∈ [3, 10] at fixed h = L/80 —
+  NOT an asymptotic claim until h, frequency grid and precision are varied (review 4, 2026-11-29). The sweep log
+  `out/primal_dual_sweep.log` is the resume cache: JSON records keyed by (kind, L, full config, source hash); the 21 older
+  records have no config and are reused only with `--accept-legacy`. Run under nohup; at L = 8 the dual LP uses
   ~10–20 GB, and running it alongside other jobs caused swapping and a silent stall (2026-11-29). At L ≥ 8 the grid dual is < 1 (useless).
 - **Dual bound (computer-assisted, 2026-11-29; paper Prop 19).** For every real continuous K on [−2, 2] with K̂ ∈ L¹: c(K) ≥ 1.0921
   (`experiments/dual_certificate.py`, mpmath intervals; witness `out/dual_witness_L4_hp0.2_R20.0.tsv`: hats h′ = 0.2 to R = 20 plus
-  point masses at ±2; 10⁵ cells on [0, 400] plus tail). So C_free(4), C_+(4) ∈ [1.0921, 1.1082]; 0.6132 ≤ E(1/π) ≤ 0.6223. Not Lean.
+  point masses at ±2; 10⁵ cells on [0, 400] plus tail; exact decimal inputs, outward-rounded output, asserted threshold:
+  `python experiments/dual_certificate.py 0.2 20 400 0.004 1.0921`). A reviewer's independent exact replay gives > 1.09215. So C_free(4), C_+(4) ∈ [1.0921, 1.1082]; 0.6132 ≤ E(1/π) ≤ 0.6223. Not Lean.
 - **Cutoff model (side session, branch `claude/sleepy-hawking-748d54`, not merged).** The LP kernel improves the q ≤ 2⁶⁴ cutoff by only
   3–6% over conv squares; bookkeeping refinements alone take 48400 → ~21.5k. So the formal bias chain for the LP kernel is not worth doing.
 - **Comparator** needs Linux (bwrap); it cannot run on this Mac.

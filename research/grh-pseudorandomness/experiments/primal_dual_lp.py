@@ -17,8 +17,14 @@ so C_free(L) >= e^{L/4} / sup_t |W^(t)|.  W = e^{u/2} 1_window + g, g piecewise 
 [L/2, L/2 + R] and its mirror (g vanishing at the ends of each piece); W^(t) = F(t) + g^(t),
 F(t) = int_window e^{u/2 + itu} du, plus point masses at u = +-L/2 (allowed: K is continuous and vanishes there). Minimize rho subject to Re(e^{-i phi_l} W^(t_m)) <= rho for L_dir directions and
 t on a grid in [0, T] (W real, so t >= 0 suffices); then sup |W^| on the grid <= rho / cos(pi / L_dir).
-Off-grid values and |t| > T are NOT controlled: the dual numbers are heuristic lower bounds, checked a posteriori on a
-grid 8x finer and up to 4T.
+Off-grid values and |t| > T are NOT controlled: the dual numbers are heuristic values, not certified lower bounds, even after the
+a posteriori check on a grid 8x finer and up to 4T (gaps between points and the tail beyond 4T are unchecked). A certified dual
+bound at L = 4 is in experiments/dual_certificate.py. Likewise the "discretized LP lower" value bounds only the gridded,
+piecewise-linear (step h) problem, not the continuous extremal problem.
+
+CACHE (fixed 2026-11-29 after review 4): every result line in experiments/out/primal_dual_sweep.log is a JSON record with the job's
+full configuration and a hash of the solver source; a cached result is reused only if both match. Older lines in the form
+"('kind', L) (values)" carry no configuration; they are reused only with --accept-legacy, and the output table then says so.
 """
 import math
 import sys
@@ -106,33 +112,69 @@ def dual(L, hp=None, R=None, T=150.0, Ldir=24, over=3):
     return math.exp(L / 4) / max(sup_f, sup_grid), math.exp(L / 4) / sup_grid
 
 
+def job_config(kind, L):
+    """The full configuration a job runs with (keep in sync with the defaults of primal and dual)."""
+    if kind == "dual":
+        return dict(hp=L / 80, R=3 * L, T=150.0, Ldir=24, over=3, check_T=4 * 150.0, check_factor=8)
+    return dict(signed=(kind == "signed"), h=L / 80, G=4096, tol=1e-7, max_rounds=40)
+
+
+def source_hash():
+    import hashlib, inspect
+    src = "".join(inspect.getsource(f) for f in (primal, Fhat, What, dual, job_config))
+    return hashlib.sha256(src.encode()).hexdigest()[:16]
+
+
 def _job(arg):
     kind, L = arg
     if kind == "dual":
-        return arg, dual(L)
+        return arg, tuple(float(x) for x in dual(L))
     c, lo, k, r = primal(L, signed=(kind == "signed"))
-    return arg, (c, lo, float(k.min() / abs(k).max()), r)
+    return arg, (float(c), float(lo), float(k.min() / abs(k).max()), r)
 
 
 if __name__ == "__main__":
+    import ast, json, os, re
     from multiprocessing import Pool
-    Ls = [float(x) for x in sys.argv[1:]] or [2, 3, 4, 5, 6, 8, 10]
-    import ast, os, re
-    res = {}
-    LOG = "experiments/out/primal_dual_sweep.log"      # resume: reuse results already printed to the sweep log
+    accept_legacy = "--accept-legacy" in sys.argv
+    argv = [a for a in sys.argv[1:] if not a.startswith("--")]
+    Ls = [float(x) for x in argv] or [2, 3, 4, 5, 6, 8, 10]
+    LOG = "experiments/out/primal_dual_sweep.log"      # resume cache: JSON records keyed by (kind, L, config, source hash)
+    SRC = source_hash()
+    res, legacy_used = {}, set()
     if os.path.exists(LOG):
         for line in open(LOG):
-            m = re.match(r"^\('(\w+)', ([\d.]+)\) (.*)$", line.strip())
-            if m:
-                res[(m.group(1), float(m.group(2)))] = ast.literal_eval(re.sub(r"np\.float64\(([^)]*)\)", r"\1", m.group(3)))
+            line = line.strip()
+            if line.startswith("{"):
+                rec = json.loads(line)
+                key = (rec["kind"], float(rec["L"]))
+                if rec["src"] == SRC and rec["config"] == job_config(*key):
+                    res[key] = tuple(rec["result"])
+                continue
+            m = re.match(r"^\('(\w+)', ([\d.]+)\) (.*)$", line)
+            if m and accept_legacy:
+                key = (m.group(1), float(m.group(2)))
+                if key not in res:
+                    res[key] = ast.literal_eval(re.sub(r"np\.float64\(([^)]*)\)", r"\1", m.group(3)))
+                    legacy_used.add(key)
     jobs = [(kind, L) for L in Ls for kind in ("nonneg", "signed", "dual") if (kind, L) not in res]
-    print(f"resuming: {len(res)} cached, {len(jobs)} to run", flush=True)
-    with Pool(max(1, min(8, len(jobs)))) as pool:
-        for arg, val in pool.imap_unordered(_job, jobs):
-            res[arg] = val
-            print(arg, val, flush=True)
-    out = ["# L\ty=L/4pi\tC_sq\tC_+ primal (nonneg)\tprimal LP lower\tsigned primal\tmin k/max|k| signed\t"
-           "dual lower (checked)\tdual (grid)\t2K_1(y) in [C_sq/C_+, C_sq/dual]"]
+    print(f"resuming: {len(res)} cached ({len(legacy_used)} legacy), {len(jobs)} to run; source {SRC}", flush=True)
+    if jobs:
+        with Pool(max(1, min(8, len(jobs)))) as pool, open(LOG, "a") as log:
+            for arg, val in pool.imap_unordered(_job, jobs):
+                res[arg] = val
+                rec = dict(kind=arg[0], L=arg[1], config=job_config(*arg), src=SRC, result=list(val))
+                log.write(json.dumps(rec) + "\n")
+                log.flush()
+                print(arg, val, flush=True)
+    out = []
+    if legacy_used:
+        out.append(f"# {len(legacy_used)} of these results are legacy cache records whose configuration was not recorded; they were"
+                   " produced by earlier versions of this script (assumed, not verified, to match the current defaults).")
+    out.append("# All values are exploratory and UNCERTIFIED. 'discretized LP lower' bounds the gridded piecewise-linear problem only;"
+               " 'heuristic dual' values are not certified lower bounds (see the module docstring).")
+    out.append("# L\ty=L/4pi\tC_sq\tC_+ primal (nonneg)\tdiscretized LP lower\tsigned primal\tmin k/max|k| signed\t"
+               "heuristic dual (fine-grid check)\theuristic dual (LP grid)\t2K_1(y) range [C_sq/C_+, C_sq/heuristic dual]")
     for L in Ls:
         csq = 1 / (1 - math.exp(-L / 2))
         cp, cpl, _, _ = res[("nonneg", L)]
@@ -140,7 +182,7 @@ if __name__ == "__main__":
         dl, dg = res[("dual", L)]
         out.append(f"{L}\t{L/(4*math.pi):.4f}\t{csq:.6f}\t{cp:.6f}\t{cpl:.6f}\t{cs:.6f}\t{mn:.2e}\t{dl:.6f}\t{dg:.6f}\t"
                    f"[{csq/cp:.5f}, {csq/dl:.5f}]")
-    tag = "" if not sys.argv[1:] else "_" + "_".join(sys.argv[1:])
+    tag = "" if not argv else "_" + "_".join(argv)
     with open(f"experiments/out/primal_dual_lp{tag}.tsv", "w") as fh:
         fh.write("\n".join(out) + "\n")
     print("\n".join(out))

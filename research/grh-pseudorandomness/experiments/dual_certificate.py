@@ -17,11 +17,18 @@ Certificate for sup |mu^| <= rho over all real t (mu real, so t >= 0 suffices):
   * tail t >= T0: |mu^| <= |d_+ + e/z| + |d_- - e^{-1}/z| + (4/(hp t^2)) sum |g_j|, z = 1/2 + it, using
     F(t) = (e^{2z} - e^{-2z})/z and hp sinc^2(t hp/2) <= 4/(hp t^2); |d + c/z|^2 = d^2 + (2 d c Re(1/z) + c^2)/|z|^2 is bounded at
     t = T0 by monotonicity in |z| (checked: the bracket's sign is handled by taking the max over |z| >= |z(T0)|).
-Reported: the certified rho and the lower bound e/rho (an interval, upper end of rho used).
+Exact inputs (fixed 2026-11-29 after review 4): every parameter (L, hp, delta) and every witness coefficient is a decimal
+string, turned directly into an enclosing interval (iv.mpf(str)); nothing passes through binary floats, so the certified
+witness is exactly the stored decimal one. Cell centres (k + 1/2) delta and the tail start N delta are interval enclosures of the
+exact rationals; the tail bound is evaluated at the lower end of N delta. Reported numbers are rounded outward (upper bounds up,
+lower bounds down), and the script asserts e/rho > the requested rational threshold.
+Reported: the certified rho and the lower bound e/rho (upper end of rho used).
 UNCERTIFIED parts: none in the inequality chain above except that mpmath.iv correctly encloses exp/cos/sin (standard). Not Lean.
+Usage: python experiments/dual_certificate.py HP R T0 DELTA [THRESHOLD], e.g. 0.2 20 400 0.004 1.0921.
 """
 import math
 import sys
+from fractions import Fraction
 import numpy as np
 from mpmath import iv, mp
 
@@ -132,61 +139,85 @@ def M2_bound(L, hp, g, d):
 def tail_bound(L, hp, g, d, T0):
     a = iv.mpf(L) / 2
     c_p, c_m = iv.exp(a / 2), -iv.exp(-a / 2)
-    z2 = iv.mpf(0.25) + iv.mpf(T0) ** 2           # |z|^2 >= z2 for t >= T0
+    T0 = iv.mpf(iv.mpf(T0).a)                       # lower end of the (exact-rational) tail start: conservative
+    z2 = iv.mpf(0.25) + T0 ** 2                     # |z|^2 >= z2 for t >= T0
     tot = iv.mpf(0)
     for dd, c in ((iv.mpf(d[0]), c_p), (iv.mpf(d[1]), c_m)):
         # |d + c/z|^2 = d^2 + (d c + c^2)/|z|^2   (2 Re(1/z) = 1/|z|^2); bracket <= 0 => <= d^2
         br = dd * c + c * c
         tot += iv.sqrt(dd * dd + (br / z2 if br.b > 0 else 0))
     G = sum(abs(iv.mpf(x)) for x in g)
-    tot += 4 * G / (iv.mpf(hp) * iv.mpf(T0) ** 2)
+    tot += 4 * G / (iv.mpf(hp) * T0 ** 2)
     return tot.b
 
 
 def certify(L, hp, g, d, T0, delta, progress=True):
+    """All arguments are decimal strings (g, d lists of strings); T0 is rounded up to a whole number of cells."""
+    D = iv.mpf(delta)
     M2 = M2_bound(L, hp, g, d)
-    corr = iv.mpf(delta) ** 2 / 8 * iv.mpf(M2)
-    hd = iv.mpf(delta) / 2
-    N = int(math.ceil(T0 / delta))
-    worst, tworst = 0, None
+    corr = (D ** 2 / 8 * iv.mpf(M2)).b
+    hd = D / 2
+    N = math.ceil(Fraction(T0) / Fraction(delta))    # exact
+    worst, tworst = iv.mpf(0).b, None
     for k in range(N):
-        t = iv.mpf(delta) * (k + iv.mpf(0.5))
+        t = D * (2 * k + 1) / 2                       # encloses the exact centre (k + 1/2) delta
         A, B = transform(t, L, hp, g, d)
         v = max(cabs_hi(cadd(A, cscale(hd, B))), cabs_hi(cadd(A, cscale(-hd, B))))
         v = (iv.mpf(v) + corr).b
         if v > worst:
-            worst, tworst = v, float((k + 0.5) * delta)
+            worst, tworst = v, (k + 0.5) * float(delta)
         if progress and k % 2000 == 0:
-            print(f"  cell {k}/{N}  running max {float(worst):.6f} at t = {tworst}", flush=True)
-    tail = tail_bound(L, hp, g, d, N * delta)
+            print(f"  cell {k}/{N}  running max {up(worst)} at t = {tworst}", flush=True)
+    Tend = D * N                                      # the last cell ends exactly at N delta; the tail starts there
+    tail = tail_bound(L, hp, g, d, Tend)
     rho = max(worst, tail)
-    return dict(M2=float(M2), cells=N, T0=N * delta, grid_max=float(worst), t_at=tworst, tail=float(tail), rho=rho,
-                lower=(iv.e / iv.mpf(rho)).a)
+    return dict(M2=M2, cells=N, T0=Tend, grid_max=worst, t_at=tworst, tail=tail, rho=rho, lower=(iv.e / iv.mpf(rho)).a)
+
+
+def up(x, digits=6):
+    """Decimal string >= x (x an mpf or interval upper end), rounded outward."""
+    q = iv.mpf(x) * 10 ** digits
+    n = int(mp.ceil(q.b))
+    return f"{n // 10**digits}.{n % 10**digits:0{digits}d}"
+
+
+def down(x, digits=6):
+    """Decimal string <= x, rounded outward."""
+    q = iv.mpf(x) * 10 ** digits
+    n = int(mp.floor(q.a))
+    return f"{n // 10**digits}.{n % 10**digits:0{digits}d}"
 
 
 if __name__ == "__main__":
-    L, hp, R = 4.0, float(sys.argv[1]) if len(sys.argv) > 1 else 0.2, float(sys.argv[2]) if len(sys.argv) > 2 else 6.0
-    T0, delta = float(sys.argv[3]) if len(sys.argv) > 3 else 300.0, float(sys.argv[4]) if len(sys.argv) > 4 else 0.015
     import os
-    out = f"experiments/out/dual_witness_L4_hp{hp}_R{R}.tsv"
+    args = sys.argv[1:]
+    hp_s, R_s = (args + ["0.2", "6"])[:2]
+    T0_s, delta_s = (args[2:] + ["300", "0.015"])[:2]
+    thr_s = args[4] if len(args) > 4 else None
+    L_s = "4"
+    out = f"experiments/out/dual_witness_L4_hp{float(hp_s)}_R{float(R_s)}.tsv"
     if os.path.exists(out):                            # re-certify the stored witness (delete the file to re-solve the LP)
-        rows = [l.split("\t") for l in open(out) if not l.startswith("#")]
-        g = [float(c) for u, c in rows if not u.startswith("mass")]
-        d = [float(c) for u, c in rows if u.startswith("mass")]
+        rows = [l.rstrip("\n").split("\t") for l in open(out) if not l.startswith("#")]
+        g = [c for u, c in rows if not u.startswith("mass")]   # decimal strings, never floats
+        d = [c for u, c in rows if u.startswith("mass")]
         print(f"loaded witness {out}")
     else:
-        g, d = solve_dual(L, hp, R)
-        g = [float(f"{x:.10f}") for x in g]           # the certified witness is the rounded one
-        d = [float(f"{x:.10f}") for x in d]
-    m = len(g) // 2
-    with open(out, "w") as fh:
-        fh.write(f"# L={L} hp={hp} R={R}; rows: u, coefficient (hat of half-width hp at u, or point mass at u=+-2)\n")
-        for j in range(1, m + 1):
-            fh.write(f"{L/2 + j*hp:.6f}\t{g[j-1]:.10f}\n")
-        for j in range(1, m + 1):
-            fh.write(f"{-L/2 - j*hp:.6f}\t{g[m+j-1]:.10f}\n")
-        fh.write(f"mass {L/2}\t{d[0]:.10f}\nmass {-L/2}\t{d[1]:.10f}\n")
-    r = certify(L, hp, g, d, T0, delta)
-    print({k: (float(v) if not isinstance(v, (int, str)) and v is not None else v) for k, v in r.items()})
-    print(f"CERTIFIED (computer-assisted, interval arithmetic): sup|mu^| <= {float(r['rho']):.6f}, "
-          f"C_free(4) >= {float(r['lower']):.6f}")
+        gf, df = solve_dual(float(L_s), float(hp_s), float(R_s))
+        g = [f"{x:.10f}" for x in gf]                  # the certified witness is the rounded decimal one
+        d = [f"{x:.10f}" for x in df]
+        m = len(g) // 2
+        H = float(hp_s)
+        with open(out, "w") as fh:
+            fh.write(f"# L={L_s} hp={hp_s} R={R_s}; rows: u, coefficient (hat of half-width hp at u, or point mass at u=+-2)\n")
+            for j in range(1, m + 1):
+                fh.write(f"{2 + j*H:.6f}\t{g[j-1]}\n")
+            for j in range(1, m + 1):
+                fh.write(f"{-2 - j*H:.6f}\t{g[m+j-1]}\n")
+            fh.write(f"mass 2.0\t{d[0]}\nmass -2.0\t{d[1]}\n")
+    r = certify(L_s, hp_s, g, d, T0_s, delta_s)
+    print(f"cells {r['cells']} on [0, {down(r['T0'], 3)}], M2 <= {up(r['M2'])}, cell max <= {up(r['grid_max'])} "
+          f"(near t = {r['t_at']:.3f}), tail <= {up(r['tail'])}")
+    print(f"CERTIFIED (computer-assisted, interval arithmetic): sup|mu^| <= {up(r['rho'])}, C_free(4) >= {down(r['lower'])}")
+    if thr_s is not None:
+        assert r["lower"] > iv.mpf(thr_s).b, f"threshold {thr_s} NOT certified"
+        print(f"ASSERTED: e / sup|mu^| > {thr_s}")

@@ -186,3 +186,17 @@ Ranked by mathematical interest:
    (foundations). Target: an explicit lower bound for C_+(L) − 1, with certified dual bounds at chosen L.
 4. **Smooth kernel to bias, formally.** Formal paired smoothing (φ = ψ*ψ), positivity lemmas for a general PD majorant and all
    lower-order terms; then either an improved all-modulus cutoff or a proof that the wider majorant prevents one.
+
+## Update (2026-11-29, fourth review): after the two-sided enclosure at L = 4
+The reviewer recommends prioritizing (1) and (2) over further cutoff gains:
+1. **Optimizer characterization from the primal–dual gap.** At exact equality, μ̂(−t) = ρ·conj(K̂(t))/|K̂(t)| wherever K̂(t) ≠ 0.
+   Target: characterize a bounded multiplier with this phase whose inverse transform equals e^{u/2} on the window. For K ≥ 0, derive
+   the variational inequality (equality where K > 0); this might explain why the signed and nonnegative optima agree numerically.
+2. **Convergence of the certificate hierarchy.** Prove that refining the primal (step h, nodes) and the dual (step h′, support R,
+   point masses) closes the gap, ideally with quantitative errors. The finite-measure duals give weak duality only; their numerical
+   success does not show that they approximate every optimal multiplier.
+3. **Monotonicity of Korevaar's constant.** K_1(y) = E(y)/(sinh(πy)/(πy)) (consistent with our C_free(L) = 1/(2K_1(y)(1 − e^{−L/2}))).
+   BCOS §9.2 ask whether K_1 decreases in y; our data are consistent with that. Bounded targets: monotonicity near y = 0; a controlled
+   large-y expansion; the response of the y = 0 extremizer to a small imaginary shift.
+4. **Formalize the duality lemma first** (short, GRH-free, reusable), then a checker that reuses periodic phases across frequency
+   periods (as in the reviewer's independent replay).

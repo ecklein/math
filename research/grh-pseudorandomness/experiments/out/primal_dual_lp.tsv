@@ -1,4 +1,6 @@
-# L	y=L/4pi	C_sq	C_+ primal (nonneg)	primal LP lower	signed primal	min k/max|k| signed	dual lower (checked)	dual (grid)	2K_1(y) in [C_sq/C_+, C_sq/dual]
+# 21 of these results are legacy cache records whose configuration was not recorded; they were produced by earlier versions of this script (assumed, not verified, to match the current defaults).
+# All values are exploratory and UNCERTIFIED. 'discretized LP lower' bounds the gridded piecewise-linear problem only; 'heuristic dual' values are not certified lower bounds (see the module docstring).
+# L	y=L/4pi	C_sq	C_+ primal (nonneg)	discretized LP lower	signed primal	min k/max|k| signed	heuristic dual (fine-grid check)	heuristic dual (LP grid)	2K_1(y) range [C_sq/C_+, C_sq/heuristic dual]
 2	0.1592	1.581977	1.477528	1.477528	1.477528	4.26e-02	1.258359	1.460562	[1.07069, 1.25717]
 3	0.2387	1.287217	1.214456	1.214456	1.214456	3.94e-02	1.199496	1.205515	[1.05991, 1.07313]
 4	0.3183	1.156518	1.103403	1.103403	1.103403	3.56e-02	1.095220	1.096370	[1.04814, 1.05597]

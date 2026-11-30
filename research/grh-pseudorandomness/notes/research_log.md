@@ -260,3 +260,24 @@ Reviewer reproduced the integer certificate (dominance margin 639,677,819,475; c
   μ̂ = ω^{10}(d₊ + e/z) + ω^{−10}(d₋ − e^{−1}/z) + |1 − ω|²/(h′t²)·G(ω), which is polynomial in ω = e^{ith′} and rational in t. Estimate:
   ~10⁶ kernel big-integer operations (several minutes of `decide +kernel`), plus soundness proofs for rounded rational intervals.
   A multi-session project.
+
+## 2026-11-29 — fourth external review (on `931d287`, branch `grh-review-4`)
+No fatal error found in Prop 19. Reported by the reviewer, not re-checked by me: an independent replay of the stored decimal witness
+in integer interval arithmetic with rational inputs and Taylor remainders gives sup|μ̂| < 2.488920, i.e. C_free(4) > 1.09215. That is
+consistent with our 2.48903 / 1.0921. Fixes:
+- **Exact certificate inputs (corrected).** `dual_certificate.py` converted decimal parameters and coefficients through binary floats,
+  so it certified a slightly different witness from the stored decimal one, and its float printing could round a bound the wrong way.
+  Now every input is a decimal string turned into an enclosing interval, cell centres and the tail start are enclosures of the exact
+  rationals (cell count from `Fraction`), output is rounded outward, and a rational threshold is asserted. The paper's constant 1.0921
+  was never in doubt: the margins are far larger than the float effects.
+- **Labels (corrected).** The sweep's "dual lower (checked)" values are heuristic: neither the gaps between check points nor the tail
+  beyond 4T are controlled. Renamed to "heuristic dual"; "primal LP lower" renamed to "discretized LP lower", since it bounds only the
+  gridded problem.
+- **Rate fit (overstated; narrowed).** C_+(L) − 1 ≈ 1.8 e^{−0.71L} is a finite-range fit at fixed h = L/80 with uncertified quadrature,
+  not an asymptotic claim. `limitations.tex` reworded. To do before any conjecture: vary h, the frequency grid and the precision
+  independently.
+- **Sweep cache (fixed).** Records were keyed only by (kind, L). New records are JSON with the full job configuration and a source hash,
+  and are reused only when both match. The 21 existing records carry no configuration; they are reused only with `--accept-legacy`, and
+  the regenerated `primal_dual_lp.tsv` says so.
+- Research directions from the review are in `notes/directions.md` (optimizer characterization, convergence of the hierarchy, K_1
+  monotonicity, formalizing the duality lemma first).
