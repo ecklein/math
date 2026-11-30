@@ -113,7 +113,8 @@ A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.
   (`experiments/dual_certificate.py`, mpmath intervals; witness `out/dual_witness_L4_hp0.2_R20.0.tsv`: hats h′ = 0.2 to R = 20 plus
   point masses at ±2; 10⁵ cells on [0, 400] plus tail; exact decimal inputs, outward-rounded output, asserted threshold:
   `python experiments/dual_certificate.py 0.2 20 400 0.004 1.0921`). A reviewer's independent exact replay gives > 1.09215. So C_free(4), C_+(4) ∈ [1.0921, 1.1082]; 0.6132 ≤ E(1/π) ≤ 0.6223. Not Lean.
-- **Cutoff model (side session, branch `claude/sleepy-hawking-748d54`, not merged).** The LP kernel improves the q ≤ 2⁶⁴ cutoff by only
+- **Cutoff model (`experiments/pd_majorant_cutoff.py`, exploratory; `out/pd_majorant_cutoff.tsv`; ~10 min, LP last digits vary
+  between runs).** The LP kernel improves the q ≤ 2⁶⁴ cutoff by only
   3–6% over conv squares; bookkeeping refinements alone take 48400 → ~21.5k. So the formal bias chain for the LP kernel is not worth doing.
 - **Comparator** needs Linux (bwrap); it cannot run on this Mac.
 - **Cutoff vs cardinality.** Our barrier and certificates concern the cutoff X = max supp μ, not |supp μ| or seed length.
