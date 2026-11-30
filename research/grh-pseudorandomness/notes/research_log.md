@@ -281,3 +281,13 @@ consistent with our 2.48903 / 1.0921. Fixes:
   the regenerated `primal_dual_lp.tsv` says so.
 - Research directions from the review are in `notes/directions.md` (optimizer characterization, convergence of the hierarchy, K_1
   monotonicity, formalizing the duality lemma first).
+
+## 2026-11-30 — cutoff model: non-unit term in the LP objective (Codex review on PR #16)
+- **Corrected.** `lp_pair` minimised the bound without the non-unit term U = e^{−y/2}·count·sup K e^{−u/2}, which depends on the
+  kernel; `min_y` then added U back. U is now charged at a trial cutoff through an epigraph variable for sup K e^{−u/2}, with an outer
+  iteration on y (`lp_pair_iter`). The earlier entry above ("kernel gain 3–6%, below the 10% gate") is superseded.
+- **New numbers (q ≤ 2⁶⁴, bias 1/2, h/2 refinement).** Lean non-unit count: +P_M rung 28440 (was 30630; conv squares 32240), exact gamma
+  26240 (was 28360; conv squares 30060), i.e. ≈ 12–13% below conv squares. Window count: 22600 and 20620 (conv squares 23530, 21490),
+  ≈ 4%. q ≤ 2¹⁰²⁴: 2.629e6 vs 2.731e6 (Lean, ≈ 4%), 2.370e6 vs 2.378e6 (window, ≈ 0.3%).
+- **Decision-gate consequence.** The 10% gate for Phase 3C is passed only with the Lean-style non-unit count. Formalizing the window
+  count (a pure bookkeeping change) gives most of the improvement for conv squares and leaves a ≈ 4% kernel gain.
