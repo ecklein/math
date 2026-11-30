@@ -35,35 +35,32 @@
 
 \author{Ethan Klein}
 
-\date{Draft of 27 November 2026}
+\date{Draft of 29 November 2026}
 
 \begin{document}
 
 \begin{abstract}
 Let $q\ge 1$ and let $\mu$ be a probability measure on integers coprime to $q$. Its bias
-$\max_{\chi\ne\chi_0}\abs{\mathbb{E}_{n\sim\mu}\chi(n)}$, taken over the nontrivial Dirichlet
-characters modulo $q$, is the largest nontrivial eigenvalue of the weighted Cayley graph
-it defines on $(\Z/q\Z)^\times$. Under the generalized Riemann hypothesis (GRH) for Dirichlet
-$L$-functions, Jao, Miller and Venkatesan showed that the primes $p\le x$ yield such
-expanders, with nontrivial adjacency eigenvalues $O(x^{1/2}\log(qx))$ against degree about $2\operatorname{li}(x)$, so
-normalized eigenvalues $O(x^{-1/2}\log x\log(qx))$, with unspecified constants.
-GRH for Dirichlet $L$-functions now has a machine-checked proof in Lean~4 (Alpöge, with Claude).
-Building on that proof, we give fully explicit, unconditional bounds of this type. All of them are
-formally verified, with no axioms beyond those of Lean's core.
+$\max_{\chi\ne\chi_0}\abs{\mathbb{E}_{n\sim\mu}\chi(n)}$, over the nontrivial Dirichlet characters modulo $q$, is the
+largest modulus of a nontrivial eigenvalue of the weighted Cayley graph that $\mu$ defines on $(\Z/q\Z)^\times$. Under the
+generalized Riemann hypothesis (GRH) it is classical that the primes up to $(\log q)^{2+\delta}$ have small bias; for
+instance, the case $K=\mathbb Q$ of a theorem of Jao, Miller and Venkatesan gives normalized eigenvalues
+$O(x^{-1/2}\log x\log(qx))$ for the primes $p\le x$, with unspecified constants. GRH for Dirichlet $L$-functions now has a
+machine-checked proof in Lean~4 (Alpöge, with Claude). Building on it, we prove explicit prime-power character-bias bounds,
+with no $o(1)$ terms and uniform in $q$ and $\chi$, and verify them formally: the main theorems depend only on the three
+standard axioms, and GRH enters as the Lean theorem, not as a hypothesis. The bounds come from the Weil explicit formula and a
+positivity argument, with two smooth kernels (a $\cosh$ kernel and a convolution square). Their leading term is, asymptotically
+and character by character, that of Lamzouri, Li and Soundararajan; what is new is the explicit constants and the formal proof.
+A machine-checked instance: \emph{for every modulus $q\le 2^{64}$ and every nontrivial character $\chi$ modulo $q$, a fixed
+measure on prime powers $n\le 48400$ has bias at most $1/2$.}
 
-The main result uses a prime-power measure weighted by a $\cosh$-based test function, and controls it
-through the Weil explicit formula and a positivity argument. Its bias is at most an explicit
-expression whose leading term is $k_a(0)\log q/(\sqrt{x}\,\int k_a(u)e^{u/2}\,du)$. As a
-machine-checked instance: \emph{for every modulus $q\le 2^{64}$ and every nontrivial character $\chi$
-modulo $q$, a fixed measure on prime powers $n\le 48400$ has bias at most $1/2$.} This uses a
-convolution-square kernel (the $\cosh$ kernel needs $n\le166253$). We also determine the
-limit of the method. Among positive-definite kernels the $\cosh$ kernel is optimal, with support-normalized
-leading constant $c^*=2/a_*^2\approx1.2236$, where $a_*\approx1.2785$ is the root of $a=1+e^{-a}$. Convolution squares
-use the same positivity step and do better. An elementary Fourier identity shows that no kernel gets below $1$, and
-this barrier is attained in the limit by the classical weight $\Lambda(n)\log(x/n)$. So the method needs cutoff
-$(1+o(1))\log^2q/\varepsilon^2$ for bias $\varepsilon$, and no less.
-A cruder Borel--Carath\'eodory bound is also formalized, and we ported a 120-module Lean library
-for the Weil explicit formula to the Mathlib version of the GRH proof.
+We also study the leading constant $c$ in a bound $c\log q/\sqrt X$, where $X$ is the cutoff. Among positive-definite kernels
+the $\cosh$ kernel is optimal, with $c^*=2/a_*^2\approx1.2236$ ($a_*\approx1.2785$ the root of $a=1+e^{-a}$); convolution
+squares give $1/(1-e^{-L/2})$ on a window of length $L$; and no kernel gets below $1$, a barrier that is classical in substance.
+On windows of length~$4$ we certify a finite-window improvement beyond convolution squares: a nonnegative kernel with $c\le1.1082$
+by interval arithmetic, and $c\le 9/8$ formally, against $1/(1-e^{-2})\approx1.1565$; a dual witness shows that no kernel, nonnegative or not, has $c<1.0921$ there
+(computer-assisted). These optimality statements are informal
+except where marked. The Lean development is at \url{https://github.com/ecklein/math}.
 \end{abstract}
 
 \maketitle
