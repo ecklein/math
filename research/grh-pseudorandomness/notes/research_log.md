@@ -309,3 +309,13 @@ reproduces the certificate formula. Corrections (all wording and labelling):
   formal". The README status no longer says "all results below are proved in Lean"; informal and computer-assisted rows are named.
 - **Reviewer's verdict:** fit to post as a preprint for specialist feedback after these corrections. Before journal submission: an
   expert review of the informal extremal arguments, and a Linux Comparator run.
+
+## 2026-11-30 — sixth external review (on `b78876e`, branch `grh-review-6`)
+The reviewer considers the paper ready for a public preprint and found no publication-blocking error. All four fifth-review concerns
+are resolved. Their checks, as reported and not re-checked by me: the Lean build including `ComparatorCheck.Solution`; 42 declarations
+with standard axioms only; an exact replay of the dual witness (> 1.0921); a paper rebuild identical in text to the committed PDF;
+and visual inspection of the abstract, Table 2 and the verification pages. Comparator is still unrun (needs Linux). Editorial fixes:
+- Introduction: the formal/informal note covered items 1–4 of a five-item list. Item 5 is now included (formal for 9/8 and one
+  majorant; computer-assisted for the sharper constants and the dual bound).
+- `paper/README.md`: "15 pages" corrected to 27.
+Recommendation: preserve a versioned release of the paper and code, then circulate the preprint.

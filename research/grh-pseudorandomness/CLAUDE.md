@@ -2,7 +2,7 @@
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
 whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-30
-(PR #18 merged to `main`: fifth review — Table 2 benchmarks separated, "fixed base weights" wording, barrier scope, verification labels).
+(branch `grh-review-6`: sixth review — judged ready for a public preprint; two editorial fixes).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -144,7 +144,8 @@ A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.
 - **Computer-assisted (not Lean):** Prop 19, c(K) ≥ 1.0921 for every real K on a window of length 4 (`experiments/dual_certificate.py`).
 - **Informal:** the L²[−a,a] instance of Prop 8, the factorization theorem, Props 12–13 (convolution squares, barrier), Cor 9, and the
   sampling/complexity section.
-- **Paper:** a complete 27-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein.
+- **Paper:** a complete 27-page draft that compiles cleanly; judged ready for a public preprint by the sixth external review
+  (2026-11-30); before journal submission: expert review of the informal extremal arguments and a Linux Comparator run; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein.
   Reframed 2026-11-28 (abstract, §1, §3): "explicit, formally verified prime-power character-bias bounds, with certified finite-window
   improvements beyond convolution squares"; never "a new source of pseudorandomness"; small-prime bias under GRH is classical; JMV is
   narrow ray class groups under Hecke GRH, with K = Q discussed by them. Repository URL https://github.com/ecklein/math is in the abstract, §1.6, §9.
