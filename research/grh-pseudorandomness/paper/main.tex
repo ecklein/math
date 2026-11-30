@@ -51,8 +51,9 @@ with no $o(1)$ terms and uniform in $q$ and $\chi$, and verify them formally: th
 standard axioms, and GRH enters as the Lean theorem, not as a hypothesis. The bounds come from the Weil explicit formula and a
 positivity argument, with two smooth kernels (a $\cosh$ kernel and a convolution square). Their leading term is, asymptotically
 and character by character, that of Lamzouri, Li and Soundararajan; what is new is the explicit constants and the formal proof.
-A machine-checked instance: \emph{for every modulus $q\le 2^{64}$ and every nontrivial character $\chi$ modulo $q$, a fixed
-measure on prime powers $n\le 48400$ has bias at most $1/2$.}
+A machine-checked instance: \emph{for every modulus $q\le 2^{64}$ and every nontrivial character $\chi$ modulo $q$, fixed base
+weights on prime powers $n\le 48400$, restricted to $n$ coprime to $q$ and normalized, have bias at most $1/2$.} The weights do not
+depend on $q$; the probability measure does, through the coprimality condition and the normalization.
 
 We also study the leading constant $c$ in a bound $c\log q/\sqrt X$, where $X$ is the cutoff. Among positive-definite kernels
 the $\cosh$ kernel is optimal, with $c^*=2/a_*^2\approx1.2236$ ($a_*\approx1.2785$ the root of $a=1+e^{-a}$); convolution

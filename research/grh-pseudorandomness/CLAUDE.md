@@ -1,8 +1,8 @@
 # CLAUDE.md — grh-pseudorandomness
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
-whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-29
-(pre-publication check: full verification re-run, Comparator challenge prepared, paper reframed; branch `claude/priceless-haibt-9bae5d`).
+whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-30
+(branch `grh-review-5`: fifth review — Table 2 benchmarks separated, "fixed base weights" wording, barrier scope, verification labels).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -120,6 +120,9 @@ A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.
   21490 → 20620 (≈ 4%). q ≤ 2¹⁰²⁴: ≈ 4% (Lean count), ≈ 0.3% (window). So a formal LP-kernel bias chain (Phase 3C) pays off only
   while the Lean-style non-unit count is kept; formalizing the window count first leaves a ≈ 4% kernel gain.
 - **Comparator** needs Linux (bwrap); it cannot run on this Mac.
+- **Wording rules (fifth review, 2026-11-30).** Say "fixed base weights, restricted to n coprime to q and normalized", not "a fixed
+  measure" (the measure depends on q). The c ≥ 1 barrier limits the kernel-based absolute-value estimates studied here, not the
+  actual bias. Leading-term rows of Table 2 are benchmarks, not sufficient cutoffs.
 - **Cutoff vs cardinality.** Our barrier and certificates concern the cutoff X = max supp μ, not |supp μ| or seed length.
 - **Prop 8 / rank-two lemma (fixed 2026-11-27).** State Prop 8 without dividing (∫k e^{u/2} ≤ (a + sinh a)k(0)); the ratio needs
   ∫k e^{u/2} > 0. The lemma's equality case needs α/‖α‖ ≠ −β/‖β‖, and only the inequality is formal.

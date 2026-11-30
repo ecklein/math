@@ -62,7 +62,8 @@ leading constant beyond convolution squares. Items 1--3 are formal; item 4 is in
   Weil explicit formula for $L(s,\chi)$ and for $\zeta(s)$ through a two-sided positivity argument.
 \item \textbf{A machine-checked certificate} (Corollary~\ref{cor:cert}). \emph{For every
   $1\le q\le2^{64}$ and every nontrivial $\chi$ modulo $q$, the measure above with $a=1$ and
-  $y=2\log150$ has bias at most $1/2$.} It is supported on prime powers $n\le166253$ coprime to $q$.
+  $y=2\log150$ has bias at most $1/2$.} It is supported on prime powers $n\le166253$ coprime to $q$: the base weights are fixed, and only the
+  restriction to integers coprime to $q$ and the normalization depend on $q$.
   The same guarantee from Theorem~\ref{thm:A} would need $N\approx10^{16}$. With a convolution-square kernel
   (Theorem~\ref{thm:convclosed}, Corollary~\ref{cor:convcert}, also formal) the cutoff drops to $n\le48400$.
 \item \textbf{The leading constant of the method} (Propositions~\ref{prop:opt}, \ref{prop:convsq}, \ref{prop:barrier}

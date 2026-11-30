@@ -291,3 +291,21 @@ consistent with our 2.48903 / 1.0921. Fixes:
   ≈ 4%. q ≤ 2¹⁰²⁴: 2.629e6 vs 2.731e6 (Lean, ≈ 4%), 2.370e6 vs 2.378e6 (window, ≈ 0.3%).
 - **Decision-gate consequence.** The 10% gate for Phase 3C is passed only with the Lean-style non-unit count. Formalizing the window
   count (a pure bookkeeping change) gives most of the improvement for conv squares and leaves a ≈ 4% kernel gain.
+
+## 2026-11-30 — fifth external review (on `64df78e`, branch `grh-review-5`)
+The reviewer reports no new fatal proof or certificate error. Their checks, as reported and not re-checked by me: the Lean build, 42
+audited declarations with standard axioms only, the Comparator definitions and solution compile (Comparator itself not run), an
+independent exact replay of the dual witness (> 1.0921), the committed PDF matches a source rebuild, and the cutoff model
+reproduces the certificate formula. Corrections (all wording and labelling):
+- **Table 2 (overstated; corrected).** The caption called every row a sufficient support, but the last two rows are leading terms
+  only. They are now a separate block, "asymptotic benchmarks, not sufficient cutoffs", and the caption says row six is quadrature
+  (uncertified).
+- **"A fixed measure" (ambiguous; corrected).** The base weights are fixed. The probability measure depends on q through the
+  restriction to integers coprime to q and the normalization. Fixed in the abstract, §1 and the README (Cor 7, Cor 11).
+- **Barrier scope (overstated; narrowed).** limitations.tex said "every prime-supported construction analysed through the explicit
+  formula". Now it covers only the kernel-based absolute-value estimates studied here (c ≥ 1, Prop 15 / Cor 9), and says explicitly
+  that this is a limitation of those estimates, not a lower bound on actual bias.
+- **Verification labels (overstated; corrected).** The verification table's "all of Section 4" now reads "every result of §4 marked
+  formal". The README status no longer says "all results below are proved in Lean"; informal and computer-assisted rows are named.
+- **Reviewer's verdict:** fit to post as a preprint for specialist feedback after these corrections. Before journal submission: an
+  expert review of the informal extremal arguments, and a Linux Comparator run.

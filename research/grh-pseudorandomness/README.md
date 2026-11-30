@@ -4,8 +4,8 @@ Explicit, formally verified spectral bounds for prime Cayley graphs on `G_q = (Z
 on the Lean proof of GRH for Dirichlet L-functions (Alpöge, with Claude). The paper is in
 [`paper/main.pdf`](paper/main.pdf).
 
-**Status (2026-11-27).** All results below are proved in Lean, unconditionally: the GRH and RH
-hypotheses are discharged by the GRH proof. Audited axioms: `propext`, `Classical.choice`,
+**Status (2026-11-30).** The results listed below with a Lean declaration are proved in Lean, unconditionally: the GRH and RH
+hypotheses are discharged by the GRH proof. Rows marked informal or computer-assisted (Cor 9, parts of Props 8 and 17–18, Prop 19) are not Lean proofs. Audited axioms: `propext`, `Classical.choice`,
 `Quot.sound` only. The paper draft is complete, compiles, and is not yet submitted.
 
 ## Results (numbering as in the paper)
@@ -16,11 +16,11 @@ hypotheses are discharged by the GRH proof. Audited axioms: `propext`, `Classica
 | Cor 3 | `GRHPseudo.Main.bias_primeMeasure` | explicit bias bound for the weights Λ(n)(1 − n/N) on units mod q |
 | Thm 4 | `GRHPseudo.Sharp.bias_sharp` | sharp bound from the explicit formula plus positivity (cosh kernel): bias ≤ Num/Den |
 | Thm 6 | `GRHPseudo.Main.bias_sharp_closed` | the same, with Num/Den in elementary closed form, for all q, a ≥ 1, y > 2a |
-| Cor 7 | `GRHPseudo.Main.bias_le_half_of_le_two_pow_64` | for every q ≤ 2⁶⁴ and χ ≠ χ₀: a fixed measure on prime powers n ≤ 166253 has bias ≤ 1/2 |
+| Cor 7 | `GRHPseudo.Main.bias_le_half_of_le_two_pow_64` | for every q ≤ 2⁶⁴ and χ ≠ χ₀: fixed base weights on prime powers n ≤ 166253, restricted to n coprime to q and normalized, have bias ≤ 1/2 |
 | Prop 8 | core: `GRHPseudo.inner_mul_inner_le` | cosh(t/2) is the optimal *positive-definite* kernel, c* = 2/a*² ≈ 1.2236 (L² instance informal) |
 | Cor 9 | informal | limit of the method: every kernel has leading constant c ≥ 1 (Prop 15); convolution squares (Prop 14) reach 1 + δ |
 | Thm 10 | `GRHPseudo.Main.bias_convSq_closed` | closed-form bias bound for the convolution-square kernel K_A = f_A ⋆ f_A (window [x e^{−2A}, x]), all q, A ≥ 1/32, R > 0, y > 2A |
-| Cor 11 | `GRHPseudo.Main.bias_le_half_of_le_two_pow_64_convSq` | for every q ≤ 2⁶⁴ and χ ≠ χ₀: a fixed measure on prime powers n ≤ 48400 has bias ≤ 1/2 (3.4× smaller support than Cor 7) |
+| Cor 11 | `GRHPseudo.Main.bias_le_half_of_le_two_pow_64_convSq` | for every q ≤ 2⁶⁴ and χ ≠ χ₀: fixed base weights on prime powers n ≤ 48400, restricted to n coprime to q and normalized, have bias ≤ 1/2 (3.4× smaller support than Cor 7) |
 | Lemma 16 | second identity: `GRHPseudo.KernelSeparation.integral_pwl_mul_exp`; first identity informal | periodization for triangle bases: (1/2π)∫\|K̂\| = mean \|P\| (informal), ∫K e^{u/2} = h (sinh(h/4)/(h/4))² Σ kⱼ e^{uⱼ/2} (formal) |
 | Prop 17 | (1) with constant 9/8: `GRHPseudo.KernelSeparation.window4_kernel_beats_convSq`; sharper constants computer-assisted (`experiments/kernel_certificate.py`) | on windows of length 4 a nonnegative kernel has leading constant c ≤ 9/8 < 1/(1 − e^{−2}) ≈ 1.1565 (formal), beating every convolution square; c ≤ 1.1082, and a C^∞ kernel with c ≤ 1.1180, by interval arithmetic (not Lean) |
 | Prop 18 | instance for the Prop 17(1) kernel: `GRHPseudo.KernelSeparation.kernel4_majorant`; general part informal | for equally spaced triangle-basis kernels and their smoothings, positivity with a band-limited PD majorant M (M̂ ≥ \|K̂\|) reaches the general-kernel constant, so no zero counting is needed; formal: M even, supp M ⊆ [−5.05, 5.05], M̂ ≥ \|K̂\| on ℝ, e·M(0) ≤ (9/8)∫K e^{u/2}; computer-assisted: c ≤ 1.1482 after smoothing, supp M ⊆ [−8.03, 8.03] |
