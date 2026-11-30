@@ -41,7 +41,8 @@ $0.021$, $0.026$, $0.032$, $0.032$ (\lean{certificate_check.py}), against the wo
 smaller measure of Corollary~\ref{cor:convcert} it is $0.037$, $0.047$, $0.048$, $0.055$ (\lean{convsq_certificate_check.py}).
 
 \paragraph{What the theorems certify.}
-Table~\ref{tab:params} gives the support needed to certify bias $\le\varepsilon$ for all $q\le2^{64}$.
+Table~\ref{tab:params} gives the support needed to certify bias $\le\varepsilon$ for all $q\le2^{64}$, and, separately, two
+leading-term benchmarks that are not sufficient cutoffs.
 
 \begin{table}[ht]
 \centering
@@ -55,13 +56,16 @@ Corollary~\ref{cor:cert} (formal, instantiated) & $1.66\cdot10^{5}$ & --- & ---\
 Theorem~\ref{thm:convclosed}, convolution square (formal once instantiated) & $4.2\cdot10^{4}$ & $6.7\cdot10^{5}$ & $5.9\cdot10^{7}$\\
 Corollary~\ref{cor:convcert} (formal, instantiated) & $4.84\cdot10^{4}$ & --- & ---\\
 Theorem~\ref{thm:sharp}, constants by quadrature & $3.5\cdot10^{4}$ & $5.5\cdot10^{5}$ & $4.7\cdot10^{7}$\\
+\midrule
+\multicolumn{4}{l}{\emph{Asymptotic benchmarks: leading term only, not sufficient cutoffs}}\\
 Leading term $c^{*2}\log^2q/\varepsilon^2$, positive-definite (Cor.~\ref{cor:asymp}) & $1.2\cdot10^{4}$ & $2.9\cdot10^{5}$ & $2.9\cdot10^{7}$\\
 Leading term $\log^2q/\varepsilon^2$, barrier (Cor.~\ref{cor:asymp}) & $7.9\cdot10^{3}$ & $2.0\cdot10^{5}$ & $2.0\cdot10^{7}$\\
 \bottomrule
 \end{tabular}
-\caption{Support $X$ (largest integer in the support) sufficient for bias $\le\varepsilon$ for every $q\le2^{64}$.
+\caption{Upper block: support $X$ (largest integer in the support) sufficient for bias $\le\varepsilon$ for every $q\le2^{64}$.
 Rows two and four give the smallest support for which the closed-form ratio is $\le\varepsilon$, found numerically
 (\lean{closed_form_params.py}, \lean{convsq_formal_params.py}); their numerical inequalities are machine-checked only for the
-instances in rows three and five, which use round parameters ($y=2\log150$; $y=2\log220$, $R=12$). The last two rows omit
-lower-order terms.}\label{tab:params}
+instances in rows three and five, which use round parameters ($y=2\log150$; $y=2\log220$, $R=12$). Row six evaluates the
+constants of Theorem~\ref{thm:sharp} by quadrature, which is not certified. Lower block: the leading terms alone, without the
+lower-order terms; these are asymptotic benchmarks, not supports sufficient for the stated bias (corrected 2026-11-30).}\label{tab:params}
 \end{table}

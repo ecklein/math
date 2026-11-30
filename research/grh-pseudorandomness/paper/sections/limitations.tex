@@ -8,9 +8,12 @@ $X/\log X$, but thinning or reweighting can make the cardinality much smaller wh
 very large primes.
 
 \paragraph{The $(\log q)^2$ barrier.}
-Every prime-supported construction analysed through the explicit formula has guaranteed bias
-$\asymp\log q/\sqrt X$ in terms of its cutoff $X$. The reason is that about $(\log q)/2\pi$ zeros per unit height can conspire;
-spreading the weight over scales changes this only by constants. A measure on primes with cutoff $(\log q)^{2-\delta}$ and bias
+The kernel-based estimates studied here, which bound the character sum by absolute values over the zeros through the explicit
+formula, guarantee bias at best $c\log q/\sqrt X$ in terms of the cutoff $X$, with leading coefficient $c\ge1$ for every kernel
+(Proposition~\ref{prop:barrier} and Corollary~\ref{cor:asymp}). Heuristically, about $(\log q)/2\pi$ zeros per unit height can
+conspire, and spreading the weight over scales changes this only by constants. This is a limitation of these estimates, not a lower
+bound for the actual bias of any measure (corrected 2026-11-30: an earlier version spoke of every prime-supported construction
+analysed through the explicit formula). A measure on primes with cutoff $(\log q)^{2-\delta}$ and bias
 $<1$ for all $q$ and all $\chi\ne\chi_0$ would put a prime $\le(\log q)^{2-\delta}$ outside every proper subgroup of $\Gq$, since its
 support cannot lie in the kernel of any nontrivial character. That would improve the GRH bound for the least prime outside a
 subgroup, which is open \cite{lls2015,cmqr2024}. Montgomery's $\Omega(\log q\log\log q)$ \cite{montgomery1971} limits what is
