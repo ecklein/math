@@ -6,7 +6,7 @@ Build (BasicTeX / TeX Live 2026; only standard packages: amsart, lmodern, mathto
 ```sh
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
-`latexmk -pdf main.tex` also works where latexmk is installed. The compiled `main.pdf` (15 pages) is
+`latexmk -pdf main.tex` also works where latexmk is installed. The compiled `main.pdf` (27 pages) is
 committed. The last build had no errors, no undefined references or citations, and no overfull boxes;
 the only BibTeX warning is the missing pages of `cmqr2024`, which are not yet assigned.
 
