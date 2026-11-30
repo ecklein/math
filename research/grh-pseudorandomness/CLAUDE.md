@@ -2,7 +2,7 @@
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
 whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-30
-(branch `grh-review-6`: sixth review — judged ready for a public preprint; two editorial fixes).
+(PR #20 merged; preprint release `grh-pseudorandomness-v1.0` tagged at `4827ffb`, GitHub release with the 27-page PDF).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -149,7 +149,7 @@ A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.
   Reframed 2026-11-28 (abstract, §1, §3): "explicit, formally verified prime-power character-bias bounds, with certified finite-window
   improvements beyond convolution squares"; never "a new source of pseudorandomness"; small-prime bias under GRH is classical; JMV is
   narrow ray class groups under Hecke GRH, with K = Q discussed by them. Repository URL https://github.com/ecklein/math is in the abstract, §1.6, §9.
-- **Git:** merged to `main` via PRs #1–#18 (2026-11-27/30). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
+- **Git:** merged to `main` via PRs #1–#20 (2026-11-27/30). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
   certificate, vendored sources, author name, Use of AI statement. PR #5 (merge `114d6b7`): fixes to informal claims after an
   external review (Prop 8, rank-two lemma, Prop 14, LP labels, sampler, Cor 9, JMV normalization, LLS corrigendum).
   PR #7 (merge `e846241`): second external review, certified separation at L = 4 (Props 17–18), smoothing, majorant
@@ -160,8 +160,10 @@ A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.
   ≥ 1.092107; heuristic-dual labels; config-hashed cache; rate fit narrowed to a finite-range fit). PR #16 (merge `64df78e`, 2026-11-30): cutoff model
   `pd_majorant_cutoff.py`, with the non-unit term charged in the LP objective after review. PR #17 (merge `25f13fc`, 2026-11-30):
   pre-publication checks (verification re-run, Comparator challenge, paper reframed with repository URL). PR #18 (merge `0dafa77`,
-  2026-11-30): fifth review (Table 2 benchmarks, fixed-base-weights wording, barrier scope, verification labels). PRs #4, #6, #9, #11,
-  #13 and #15 were CLAUDE.md status updates.
+  2026-11-30): fifth review (Table 2 benchmarks, fixed-base-weights wording, barrier scope, verification labels). PR #20 (merge `4827ffb`, 2026-11-30):
+  sixth review (intro item-5 note, paper README page count). PRs #4, #6, #9, #11, #13, #15 and #19 were CLAUDE.md status updates.
+  **Release:** tag `grh-pseudorandomness-v1.0` (annotated, on `4827ffb`) and GitHub release
+  https://github.com/ecklein/math/releases/tag/grh-pseudorandomness-v1.0 with the PDF attached. Retag only for a new version.
 
 ## Open tasks (most useful first)
 See `notes/directions.md` for the ranked research directions.
