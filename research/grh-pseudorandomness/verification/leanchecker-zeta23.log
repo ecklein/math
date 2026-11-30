@@ -118,3 +118,4 @@ Zeta23.XiPrime.ExplicitFormula.ZeroFree: leanchecker exit 0
 Zeta23.XiPrime.Seam: leanchecker exit 0
 Zeta23.XiPrime.Statement: leanchecker exit 0
 Zeta23.ZetaReflect: leanchecker exit 0
+Zeta23.FromPNTPlus.Tactic.LinearCombinationPrime: leanchecker exit 0

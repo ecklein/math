@@ -1,0 +1,7 @@
+{
+  "challenge_module": "ComparatorCheck.Challenge",
+  "solution_module": "ComparatorCheck.Solution",
+  "theorem_names": ["GRHChallenge.cor7", "GRHChallenge.cor11"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

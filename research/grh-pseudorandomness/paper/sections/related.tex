@@ -1,12 +1,15 @@
 \section{Related work}\label{sec:related}
 
 \paragraph{GRH-based expanders.}
-Jao, Miller and Venkatesan \cite{jmv2009} prove under GRH for Hecke $L$-functions that the Cayley graph of a
-ray class group with prime-ideal generators of norm at most $x$ has nontrivial eigenvalues
-$O(n\,x^{1/2}\log(xq))$, with absolute constants. Over $K=\mathbb Q$ this is the prime Cayley graph on
-$\Gq$, and only Dirichlet GRH is needed. Our Theorems~\ref{thm:sharp}--\ref{thm:closed} make this case
-fully explicit and formally verified. The class-group and isogeny-graph cases still require GRH for Hecke
-$L$-functions of imaginary quadratic fields, which is not covered by the available proof.
+Jao, Miller and Venkatesan \cite{jmv2009} prove, assuming GRH for the Hecke $L$-functions of the characters of the group, that
+the Cayley graph of the narrow ray class group of a number field $K$ of degree $n$ modulo an ideal $\mathfrak m$, with the classes
+of the prime ideals of norm at most $x$ (and their inverses) as generators, has nontrivial eigenvalues $O(n\,x^{1/2}\log(xq))$ with
+$q=D_K\,N\mathfrak m$ and absolute, unspecified constants; quotients, such as ordinary ray class groups, are included. They discuss
+the case $K=\mathbb Q$ explicitly: the narrow ray class groups of $\mathbb Q$ are the groups $\Gq$, the generators are the primes,
+and only Dirichlet GRH is needed. That case is classical in substance (Section~\ref{sec:intro}). Our
+Theorems~\ref{thm:sharp}, \ref{thm:closed} and~\ref{thm:convclosed} give explicit and formally verified versions of it for smoothly weighted
+prime-power measures. The class-group and isogeny-graph cases still require GRH for Hecke $L$-functions of imaginary quadratic
+fields, which is not covered by the available proof.
 
 \paragraph{Explicit GRH bounds for characters.}
 Under GRH, Bach \cite{bach1990} proved that a nontrivial $\chi$ modulo $m$ with $\chi(n)=1$ for all $n<x$

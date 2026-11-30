@@ -1,7 +1,7 @@
 \section{The Lean formalization}\label{sec:formal}
 
 \subsection{Environment and dependency}
-The development lives in \lean{research/grh-pseudorandomness/lean/} of the accompanying repository. It uses Lean v4.35.0 (commit \lean{eb6cafb7}) and
+The development lives in \lean{research/grh-pseudorandomness/lean/} of the repository \url{https://github.com/ecklein/math}. It uses Lean v4.35.0 (commit \lean{eb6cafb7}) and
 Mathlib commit \lean{56a00585}, the exact pins of the compact edition of the GRH proof,
 \lean{github.com/lsernau/grh-lean} at commit \lean{72fead10}, which is a path dependency \cite{grhlean}. All
 ten package revisions agree with that edition's manifest. GRH enters in exactly two places:
@@ -65,16 +65,19 @@ Check & Result\\
 \lean{#print axioms}, 42 theorems including all of Section~\ref{sec:results} & \lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}\\
 all axioms in the environment (Mathlib, GRH proof, port, ours) & Lean core only\\
 \lean{leanchecker} replay, 38 project modules & all pass\\
-\lean{leanchecker} replay, 120 ported modules & all pass\\
-source scan for \lean{sorry}, \lean{axiom}, \lean{native_decide} & none\\
+\lean{leanchecker} replay, 120 ported modules and the vendored tactic file & all pass\\
+source scan for \lean{sorry}, \lean{axiom}, \lean{native_decide} & none, except the two \lean{sorry} placeholders that the Comparator challenge format requires\\
 \bottomrule
 \end{tabular}
 \end{center}
 \lean{leanchecker} replays the declarations of each named module; imported modules, including the GRH proof,
 are trusted through their \lean{.olean} files, which we built from source. Kernel replay of the GRH proof
 itself, including Comparator, nanoda and lean4lean runs, was done by others
-\cite{sutherlandgrh,sutherlandshortgrh,rubinsteinpage}. We have not yet run Comparator against a
-Mathlib-only statement file for our theorems.
+\cite{sutherlandgrh,sutherlandshortgrh,rubinsteinpage}. For Comparator we restated Corollaries~\ref{cor:cert} and~\ref{cor:convcert} in a challenge file that
+imports only Mathlib (\lean{ComparatorCheck/Challenge.lean}, with definitions in \lean{ComparatorCheck/Defs.lean}) and proved them
+from our theorems (\lean{ComparatorCheck/Solution.lean}); the solution theorems use only the three standard axioms. We have not yet
+run Comparator itself: the version bundled with our toolchain (\lean{lake comparator}) sandboxes with \lean{bwrap}, which needs
+Linux, and our machine runs macOS.
 
 \subsection{Faithfulness of statements}
 The definitions that occur in the main statements are short and appear in full in the source:

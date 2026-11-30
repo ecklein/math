@@ -2,7 +2,7 @@
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
 whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-29
-(PR #14 merged to `main`: fourth review — exact dual-certificate inputs, heuristic labels, config-hashed sweep cache, narrowed rate claim).
+(pre-publication check: full verification re-run, Comparator challenge prepared, paper reframed; branch `claude/priceless-haibt-9bae5d`).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -35,7 +35,8 @@ are in `README.md`; the paper is in `paper/main.pdf`.
 | `MainTheorems/{Conditional,Unconditional}` | headline statements |
 | `KernelSeparation/{Poly,Triangle,Kernel,Data,Window4,Majorant4}` | window-4 separation: integer SOS certificate (`certOK`, `decide +kernel`), Λ̂ and inversion, Lemma 16(2), Prop 17(1) with 9/8 (`window4_kernel_beats_convSq`), Prop 18 instance (`kernel4_majorant`) |
 | `Vendor/{Schoenfeld,GRHMiller}` | adapted code (see `ATTRIBUTION.md`) |
-| `Zeta23/` (lean_lib) | Weil explicit formula, 120 modules ported from Mathlib `51e6992e`; diff in `verification/zeta23-port.diff` |
+| `Zeta23/` (lean_lib) | Weil explicit formula, 120 modules ported from Mathlib `51e6992e` (`Zeta23/MODULES.txt`) plus the vendored tactic file `FromPNTPlus/Tactic/LinearCombinationPrime` (not in `MODULES.txt`); diff in `verification/zeta23-port.diff` |
+| `ComparatorCheck/{Defs,Challenge,Solution}` (lean_lib, not default) | Mathlib-only restatement of Cor 7 / Cor 11 (`GRHChallenge.cor7`, `cor11`) for Comparator; `Challenge` has the two intended `sorry`s |
 
 ## Commands (from this directory)
 ```sh
@@ -44,12 +45,17 @@ export PATH=$HOME/.elan/bin:/Library/TeX/texbin:$PATH
 (cd lean && lake build --no-build GRHPseudo.MainTheorems.Unconditional)   # staleness check
 (cd lean && lake env lean ../verification/Axioms.lean > ../verification/axioms.log)
 (cd lean && lake env lean ../verification/EnvAxioms.lean > ../verification/env-axioms.log)
-(cd lean && for m in $(find GRHPseudo -name '*.lean' | sed 's#/#.#g; s#\.lean$##' | sort); do \
-   lake env leanchecker $m >/dev/null 2>&1; echo "$m: leanchecker exit $?"; done > ../verification/leanchecker.log)
+(cd lean && sh ../verification/run_leanchecker.sh)   # 38 project + Zeta23 modules, ~1.5 h; run in background
 (cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main)
 ../../.venv/bin/python experiments/closed_form_params.py
 ```
-Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much longer than the project modules (not timed; run it in the background); rerun it only after touching `Zeta23/`.
+Replaying the `Zeta23` modules takes about an hour (run it in the background); rerun it only after touching `Zeta23/`. The script
+loops over `MODULES.txt` and then replays the vendored `Zeta23.FromPNTPlus.Tactic.LinearCombinationPrime`, which is not listed there.
+A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.lake/packages` to the main checkout and copy
+`lean/.lake/build` with `cp -Rc` (APFS clone); everything is then up to date without rebuilding GRH.
+**Comparator** (`lake comparator`, bundled with Lean v4.35.0 together with `leanexport`, `lean4lean`, `nanoda_bin`) needs `bwrap`
+(Linux namespaces), so it cannot run on this Mac; do not use `--inadvisably-no-sandbox` (refused by the permission check). Config:
+`verification/comparator.json`; how to run it on Linux is in `verification/README.md`.
 
 ## Invariants to keep in sync
 - **Paper ↔ Lean.** `paper/sections/results.tex` restates `sampleSpace`, `wt`, `cutoff`, `sharpNum`/`sharpDen`,
@@ -62,7 +68,8 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
   Update both if the numbering changes.
 - **Audit list.** Every new headline theorem gets a `#print axioms` line in `verification/Axioms.lean`.
   Record the counts in `verification/README.md` (currently: 42 theorems, 38 project modules replayed,
-  120 Zeta23 modules replayed).
+  121 Zeta23 modules replayed (120 + the vendored tactic file), 2026-11-28). If a headline statement changes, update
+  `ComparatorCheck/{Defs,Challenge,Solution}.lean` too.
 - **Experiments.** `experiments/closed_form_params.py` mirrors `numB`/`denB` exactly, and
   `experiments/convsq_formal_params.py` / `convsq_certificate_check.py` mirror `Conv.numB`/`denB`; change them together.
 
@@ -123,15 +130,17 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
 
 ## Status
 - **Formal, unconditional:** Thm 2, Cor 3, Thm 4, Thm 6, Cor 7, Thm 10, Cor 11 (and `bias_convSq_sharp`). Axioms
-  are the standard three; the environment has core axioms only; `leanchecker` passes 38/38 project and 120/120
-  Zeta23 modules.
+  are the standard three; the environment has core axioms only; `leanchecker` passes 38/38 project and 121/121
+  Zeta23 modules (re-run 2026-11-28).
 - **Formal, no GRH needed:** Lemma 16 (second identity), Prop 17(1) with constant 9/8, Prop 18 instance (`GRHPseudo.KernelSeparation`).
 - **Formal core only:** Prop 8 (the abstract rank-two inequality `inner_mul_inner_le`).
 - **Computer-assisted (not Lean):** Prop 19, c(K) ≥ 1.0921 for every real K on a window of length 4 (`experiments/dual_certificate.py`).
 - **Informal:** the L²[−a,a] instance of Prop 8, the factorization theorem, Props 12–13 (convolution squares, barrier), Cor 9, and the
   sampling/complexity section.
-- **Paper:** a complete 26-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein. The repository URL
-  is not in the paper yet.
+- **Paper:** a complete 27-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein.
+  Reframed 2026-11-28 (abstract, §1, §3): "explicit, formally verified prime-power character-bias bounds, with certified finite-window
+  improvements beyond convolution squares"; never "a new source of pseudorandomness"; small-prime bias under GRH is classical; JMV is
+  narrow ray class groups under Hecke GRH, with K = Q discussed by them. Repository URL https://github.com/ecklein/math is in the abstract, §1.6, §9.
 - **Git:** merged to `main` via PRs #1–#14 (2026-11-27/29). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
   certificate, vendored sources, author name, Use of AI statement. PR #5 (merge `114d6b7`): fixes to informal claims after an
   external review (Prop 8, rank-two lemma, Prop 14, LP labels, sampler, Cor 9, JMV normalization, LLS corrigendum).
@@ -154,9 +163,9 @@ See `notes/directions.md` for the ranked research directions.
    `experiments/convsq_formal_params.py`.
 3. Tighten the closed forms further: apply `Ilog_div_le_sharp` to the cosh closed form too; a sharper SP bound
    using the actual Λ(n); formalize Props 14–15.
-4. Run Comparator against a Mathlib-only statement file; run nanoda/lean4lean replay.
-5. Paper: add the repository URL. Fill in CMQR's volume and pages once assigned
-   (Math. Comp., doi:10.1090/mcom/4154).
+4. Run Comparator on Linux (challenge ready in `lean/ComparatorCheck/`, config `verification/comparator.json`); run
+   nanoda/lean4lean on the `leanexport` export (both bundled with the toolchain; export 5.2 GB).
+5. Paper: fill in CMQR's volume and pages once assigned (Math. Comp., doi:10.1090/mcom/4154; Crossref still had none on 2026-11-28).
 6. Formalize Prop 19 (D11(c) in `notes/proof_obligations.md`: duality lemma plus a verified interval checker organized by
    θ = t h′ mod 2π). Optionally sharpen the dual (larger R; the full LP at h′ = 0.05 reached 1.0952 on the grid).
 7. Research questions: the optimal nonnegative kernel on a finite window (LP beats conv squares, formal at L = 4; an explicit

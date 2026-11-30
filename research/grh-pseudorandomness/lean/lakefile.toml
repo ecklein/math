@@ -29,3 +29,8 @@ name = "GRHPseudo"
 name = "Zeta23"
 # upstream zeta-23-lean leaves `autoImplicit` at its default (true); some files rely on it
 leanOptions = { autoImplicit = true }
+
+# Comparator check (`lake comparator --config ../verification/comparator.json`): a Mathlib-only
+# challenge (`ComparatorCheck.Defs`, `ComparatorCheck.Challenge`) and its solution.
+[[lean_lib]]
+name = "ComparatorCheck"
