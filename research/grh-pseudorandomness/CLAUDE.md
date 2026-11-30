@@ -2,7 +2,7 @@
 
 Project state and working notes. The general process is in `../../CLAUDE.md`. **Update this file
 whenever results, statements, commands, status or open tasks change.** Last updated: 2026-11-29
-(branch `grh-structure`, uncommitted: Phase 1 primal/dual sweep, Phase 3B dual bound C_free(4) ≥ 1.0921, paper Prop 19).
+(PR #12 merged to `main`: primal/dual sweep, majorant cost, computer-assisted dual bound C_free(4) ≥ 1.0921, paper Prop 19).
 
 ## What this project is
 Explicit, formally verified bias bounds (equivalently, second-eigenvalue bounds) for prime Cayley graphs
@@ -124,18 +124,21 @@ Replaying the 120 `Zeta23` modules (loop over `Zeta23/MODULES.txt`) takes much l
   Zeta23 modules.
 - **Formal, no GRH needed:** Lemma 16 (second identity), Prop 17(1) with constant 9/8, Prop 18 instance (`GRHPseudo.KernelSeparation`).
 - **Formal core only:** Prop 8 (the abstract rank-two inequality `inner_mul_inner_le`).
+- **Computer-assisted (not Lean):** Prop 19, c(K) ≥ 1.0921 for every real K on a window of length 4 (`experiments/dual_certificate.py`).
 - **Informal:** the L²[−a,a] instance of Prop 8, the factorization theorem, Props 12–13 (convolution squares, barrier), Cor 9, and the
   sampling/complexity section.
-- **Paper:** a complete 25-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein. The repository URL
+- **Paper:** a complete 26-page draft that compiles cleanly; optimality claims corrected 2026-11-27 (dated note in §6). Author: Ethan Klein. The repository URL
   is not in the paper yet.
-- **Git:** merged to `main` via PRs #1–#10 (2026-11-27/28). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
+- **Git:** merged to `main` via PRs #1–#12 (2026-11-27/29). PR #3 (merge `e0bfa3d`): optimality correction, conv-square
   certificate, vendored sources, author name, Use of AI statement. PR #5 (merge `114d6b7`): fixes to informal claims after an
   external review (Prop 8, rank-two lemma, Prop 14, LP labels, sampler, Cor 9, JMV normalization, LLS corrigendum).
   PR #7 (merge `e846241`): second external review, certified separation at L = 4 (Props 17–18), smoothing, majorant
   route, priority check (BCOS, Hörmander–Bernhardsson). PR #8 (merge `3a1ad51`, into PR #7's branch): Lean
   `KernelSeparation` (Prop 17(1) with 9/8, Prop 18 instance). PR #10 (merge `da3de40`, 2026-11-28): third external review (PW scaling C_free(L) = e^{L/4}/(L·E(L/(4π))), paired smoothing
-  φ = ψ*ψ, Prop 18 scope, exact support length, sampler details, BORS/BOS citations, `signed_vs_nonneg_lp.py`). PRs #4, #6 and #9
-  were CLAUDE.md status updates.
+  φ = ψ*ψ, Prop 18 scope, exact support length, sampler details, BORS/BOS citations, `signed_vs_nonneg_lp.py`). PR #12 (merge `a8bf99f`, 2026-11-29): structural plan Phases 0–3B (primal/dual sweep,
+  majorant cost, Prop 19 dual bound). PRs #4, #6, #9 and #11 were CLAUDE.md status updates. Side-session branches
+  `claude/sleepy-hawking-748d54` (cutoff model, d4dfa50) and `claude/priceless-haibt-9bae5d` (pre-publication checks, uncommitted)
+  are not merged.
 
 ## Open tasks (most useful first)
 See `notes/directions.md` for the ranked research directions.
