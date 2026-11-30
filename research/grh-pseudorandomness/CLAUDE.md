@@ -113,9 +113,12 @@ A fresh worktree has no `vendor/` or `lean/.lake/`: symlink `vendor` and `lean/.
   (`experiments/dual_certificate.py`, mpmath intervals; witness `out/dual_witness_L4_hp0.2_R20.0.tsv`: hats h′ = 0.2 to R = 20 plus
   point masses at ±2; 10⁵ cells on [0, 400] plus tail; exact decimal inputs, outward-rounded output, asserted threshold:
   `python experiments/dual_certificate.py 0.2 20 400 0.004 1.0921`). A reviewer's independent exact replay gives > 1.09215. So C_free(4), C_+(4) ∈ [1.0921, 1.1082]; 0.6132 ≤ E(1/π) ≤ 0.6223. Not Lean.
-- **Cutoff model (`experiments/pd_majorant_cutoff.py`, exploratory; `out/pd_majorant_cutoff.tsv`; ~10 min, LP last digits vary
-  between runs).** The LP kernel improves the q ≤ 2⁶⁴ cutoff by only
-  3–6% over conv squares; bookkeeping refinements alone take 48400 → ~21.5k. So the formal bias chain for the LP kernel is not worth doing.
+- **Cutoff model (`experiments/pd_majorant_cutoff.py`, exploratory; `out/pd_majorant_cutoff.tsv`; ~30 min, LP last digits vary
+  between runs).** q ≤ 2⁶⁴, bias 1/2. Conv squares: 48400 (Cor 11) → ~21.5k with all bookkeeping refinements (window non-unit count).
+  LP kernel + PD majorant, with the non-unit term U in the LP objective (corrected 2026-11-30; before, U was left out and the gain
+  looked like 3–6%): with the Lean non-unit count 32240 → 28440 and 30060 → 26240 (≈ 12–13% gain); with the window count
+  21490 → 20620 (≈ 4%). q ≤ 2¹⁰²⁴: ≈ 4% (Lean count), ≈ 0.3% (window). So a formal LP-kernel bias chain (Phase 3C) pays off only
+  while the Lean-style non-unit count is kept; formalizing the window count first leaves a ≈ 4% kernel gain.
 - **Comparator** needs Linux (bwrap); it cannot run on this Mac.
 - **Cutoff vs cardinality.** Our barrier and certificates concern the cutoff X = max supp μ, not |supp μ| or seed length.
 - **Prop 8 / rank-two lemma (fixed 2026-11-27).** State Prop 8 without dividing (∫k e^{u/2} ≤ (a + sinh a)k(0)); the ratio needs

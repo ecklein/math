@@ -29,7 +29,8 @@ Pairs:
   * "lp": K = sum c_i Lam_h(u - u_i) (c_i >= 0, nodes on (-L, 0)), M = sum_{|j|<=n} d_|j| Lam_h(u - jh)
     (S = (n+1) h). Then M^ >= |K^| on R  <=>  Q(theta) >= |P(theta)| on the circle (paper, Prop 18), with
     Q = d_0 + 2 sum d_j cos(j theta), P = sum c_i e^{i i theta}. One LP (HiGHS) minimises
-    (1/eps) Num + (Den costs) subject to mass = 1, |P| <= Q imposed only on a theta grid with a polygonal model
+    (1/eps) Num + (Den costs), including the non-unit term U at a trial cutoff y (outer iteration on y,
+    `lp_pair_iter`; fixed 2026-11-30 after review: U was previously left out of the objective), subject to mass = 1, |P| <= Q imposed only on a theta grid with a polygonal model
     of |P| refined by cutting planes along arg P (on a 4x finer theta grid); afterwards d_0 is raised by the largest violation of
     Q >= |P| found on a much finer grid ("repair"). Smoothing of the PL pair to C^2 (needed by the Lean
     explicit formula) is modelled only by the loss factor e^{-eps_s/2} on mass (paired smoothing, window +eps_s).
@@ -167,7 +168,9 @@ def convsq_terms(A, gamma="exact", R=None):
 _GC = {}
 
 
-def lp_pair(L, h, n, gamma="exact", R=None, lq=LQ, eps=EPS, Gth=512, Ld=8, cuts=12):
+def lp_pair(L, h, n, gamma="exact", R=None, lq=LQ, eps=EPS, Gth=512, Ld=8, cuts=12, ucoef=0.0):
+    """ucoef = e^{-y/2} * (non-unit count) at a trial y: the LP then also charges the non-unit term U = ucoef * supKe
+    (in Num and, with the opposite sign, in Den), through an epigraph variable z >= c_i e^{-u_i/2} e^{h/2}."""
     m = int(round(L / h)); h = L / m
     U = -L + h * np.arange(1, m)            # K nodes (open window)
     nk = U.size
@@ -191,10 +194,11 @@ def lp_pair(L, h, n, gamma="exact", R=None, lq=LQ, eps=EPS, Gth=512, Ld=8, cuts=
     # pole coefficients: 2 int M e^{u/2} = 2 h sf (d0 + 2 sum d_j cosh(jh/2))
     pc = 2 * h * sf * np.concatenate([[1.0], 2 * np.cosh(h * np.arange(1, n + 1) / 2)])
     mass_c = np.exp(U / 2) * h * sf * math.exp(-EPS_S / 2)
-    # variable layout: c (nk) | d (n+1) | s (ns_n) | w (n+2, |second differences|, lean only)
+    # variable layout: c (nk) | d (n+1) | s (ns_n) | w (n+2, |second differences|, lean only) | z (sup K e^{-u/2})
     nw = n + 2 if gamma == "lean" else 0
-    nv = nk + (n + 1) + ns_n + nw
+    nv = nk + (n + 1) + ns_n + nw + 1
     ic, id_, is_, iw = 0, nk, nk + n + 1, nk + n + 1 + ns_n
+    iz = nv - 1
     cost = np.zeros(nv)
     e0 = np.zeros(n + 1); e0[0] = 1
     a = 1 / eps
@@ -208,6 +212,7 @@ def lp_pair(L, h, n, gamma="exact", R=None, lq=LQ, eps=EPS, Gth=512, Ld=8, cuts=
         tvw = np.concatenate([[1.0], 2 * np.ones(n + 1)]) / h
         cost[iw:iw + nw] = (a * 2 + 2) * 4 / (math.pi * R) * tvw
     cost[is_:is_ + ns_n] = a * wn
+    cost[iz] = (a + 1) * ucoef             # U in Num (weight 1/eps) and -U in Den
     cost[id_:id_ + n + 1] -= wn @ Bm       # + P_M in Den
     rows, rhs = [], []
     # |P| <= Q on a theta grid (theta in [0, pi] suffices: Q even, c real). Start from Ld directions, then add
@@ -233,8 +238,11 @@ def lp_pair(L, h, n, gamma="exact", R=None, lq=LQ, eps=EPS, Gth=512, Ld=8, cuts=
         for sg in (1, -1):
             blk = np.zeros((n + 2, nv)); blk[:, id_:id_ + n + 1] = sg * D; blk[:, iw:iw + nw] = -np.eye(n + 2)
             rows.append(blk); rhs.append(np.zeros(n + 2))
+    # z >= c_i e^{-u_i/2} e^{h/2}  (the supKe of pair_terms)
+    blk = np.zeros((nk, nv)); blk[:, ic:ic + nk] = np.diag(np.exp(-U / 2) * math.exp(h / 2)); blk[:, iz] = -1
+    rows.append(blk); rhs.append(np.zeros(nk))
     Aeq = np.zeros((1, nv)); Aeq[0, ic:ic + nk] = mass_c
-    bounds = [(0, None)] * nk + [(None, None)] * (n + 1) + [(0, None)] * (ns_n + nw)
+    bounds = [(0, None)] * nk + [(None, None)] * (n + 1) + [(0, None)] * (ns_n + nw + 1)
     thc = np.pi * np.arange(4 * Gth + 1) / (4 * Gth)
     Ec = np.exp(1j * np.outer(thc, np.arange(nk)))
     Cc = np.hstack([np.ones((thc.size, 1)), 2 * np.cos(np.outer(thc, np.arange(1, n + 1)))])
@@ -328,9 +336,28 @@ def best_conv(bits, step, umode):
     return best
 
 
+def lp_pair_iter(L, h, n, gamma, R, lq, umode, iters=3):
+    """Optimise the full bound including the non-unit term U, which depends on the cutoff y: solve at a trial y
+    (first with U = 0), recompute the least y for that solution, re-solve with U charged at that y, and keep the
+    solution with the smallest y. Returns (y, terms, info) or None."""
+    best, ucoef = None, 0.0
+    for _ in range(iters):
+        r = lp_pair(L, h, n, gamma, R, lq=lq, ucoef=ucoef)
+        if r is None:
+            break
+        tt, info = r
+        yy = min_y(tt, L + EPS_S, lq, umode=umode)
+        if best is None or yy < best[0]:
+            best = (yy, tt, info)
+        if not math.isfinite(yy):
+            break
+        ucoef = nonunit(dict(supKe=1.0, L=tt["L"]), yy, lq, umode)
+    return best
+
+
 def _lp_job(args):
-    L, h, n, gamma, R, lq = args
-    return args, lp_pair(L, h, n, gamma, R, lq=lq)
+    L, h, n, gamma, R, lq, umode = args
+    return args, lp_pair_iter(L, h, n, gamma, R, lq, umode)
 
 
 def best_lp(bits, gamma, umodes, Ls, ratios, h0=0.125, log=True):
@@ -343,19 +370,16 @@ def best_lp(bits, gamma, umodes, Ls, ratios, h0=0.125, log=True):
             n = max(0, int(round(rt * L / h)) - 1)
             if (n + 1) * h > SMAX: continue
             for R in ((4, 6, 10) if gamma == "lean" else (None,)):
-                jobs.append((L, h, n, gamma, R, lq))
+                for u in umodes:
+                    jobs.append((L, h, n, gamma, R, lq, u))
     with ProcessPoolExecutor(max_workers=10) as ex:
-        for (L, h, n, gamma_, R, _), r in ex.map(_lp_job, jobs):
+        for (L, h, n, gamma_, R, _, u), r in ex.map(_lp_job, jobs):
             if r is None:
-                print(f"  LP failed L={L} S={(n+1)*h} R={R}"); continue
-            tt, info = r
-            msg = []
-            for u in umodes:
-                yy = min_y(tt, L + EPS_S, lq, umode=u)
-                msg.append(f"X[{u}]={math.exp(yy):.0f}")
-                if best[u] is None or yy < best[u][0]: best[u] = (yy, L, info, R, tt)
+                print(f"  LP failed L={L} S={(n+1)*h} R={R} U={u}"); continue
+            yy, tt, info = r
+            if best[u] is None or yy < best[u][0]: best[u] = (yy, L, info, R, tt)
             if log:
-                print(f"  lp bits={bits} {gamma} L={L} S={info['S']:.3f} R={R}: {' '.join(msg)} "
+                print(f"  lp bits={bits} {gamma} L={L} S={info['S']:.3f} R={R}: X[{u}]={math.exp(yy):.0f} "
                       f"c={tt['M0']/tt['mass']:.4f} viol={info['viol']:.1e}", flush=True)
     return best
 
@@ -365,10 +389,10 @@ def refine(bits, gamma, umode, b):
     lq = bits * math.log(2)
     yy, L, info, R, tt = b
     hr = L / round(L / 0.0625); n = max(0, int(round(info["S"] / hr)) - 1)
-    r = lp_pair(L, hr, n, gamma, R, lq=lq)
+    r = lp_pair_iter(L, hr, n, gamma, R, lq, umode)
     if r is None: return None
-    tt2, inf2 = r
-    return (min_y(tt2, L + EPS_S, lq, umode=umode), L, inf2, R, tt2)
+    yy2, tt2, inf2 = r
+    return (yy2, L, inf2, R, tt2)
 
 
 def main(quick=False):
